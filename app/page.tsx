@@ -55,7 +55,7 @@ export default async function Home({ searchParams }: any) {
                 <h3 style={{ margin: '0 0 6px' }}>{car.title}</h3>
                 <p style={{ margin: '0 0 6px', color: '#333' }}>{car.year} • {car.mileage} miles • {car.postcode}</p>
                 <p style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 'bold' }}>£{car.price}</p>
-                <p style={{ margin: 0, fontSize: 14, background: '#f0f7ff', padding: '8px 10px', borderRadius: 6 }}>🔒 Offer £{car.offer_min}+ to unlock slots | 📞 Call £{car.slot_fee_call} | 👀 Viewing £{car.slot_fee_viewing} — Click to make offer →</p>
+                <p style={{ margin: 0, fontSize: 14, background: '#f0f7ff', padding: '8px 10px', borderRadius: 6 }}>🔒 Offer £{car.offer_min}+ to unlock slots | 📞 Call {Number(car.slot_fee_call) === 0 ? 'FREE' : '£' + car.slot_fee_call} | 👀 Viewing £{car.slot_fee_viewing} — Click to make offer →</p>
               </div>
             </div>
           </Link>
