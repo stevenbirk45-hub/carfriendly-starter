@@ -13,7 +13,7 @@ export default function Page() {
         <li><b>List in 2 minutes</b> — photos, price, postcode, lowest offer you'll consider.</li>
         <li><b>Set your Offer Gate</b> — e.g. asking £8,950, auto-reject below £8,200. Low offers never reach you.</li>
         <li><b>Pick your slots</b> — you choose when you take Calls and Viewings. Mon-Sun, any time.</li>
-        <li><b>Buyer pays a slot fee to book</b> — Call £10, Viewing £30. Credited off price if they buy. Kept by you only if they no-show.</li>
+        <li><b>Buyer pays a slot fee to book</b> — Call Free, Viewing £30. Credited off price if they buy. Kept by you only if they no-show.</li>
         <li><b>Sell via Partner Bank Escrow</b> — buyer pays the bank, not you. Bank holds it for 24hr cooling-off, then auto-releases. Commission only on escrow sales.</li>
       </ol>
 

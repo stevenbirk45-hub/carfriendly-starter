@@ -32,7 +32,7 @@ export default async function AddSlots({ searchParams }: any) {
         <label>Type</label>
         <select name="type" style={{ padding: 12, fontSize: 16 }}>
           <option value="Viewing">Viewing — £30 fee</option>
-          <option value="Call">Call — £10 fee</option>
+          <option value="Call">Call — FREE</option>
         </select>
         <label>Date — e.g. Mon 23 Nov</label>
         <input name="slot_date" placeholder="Mon 23 Nov" required style={{ padding: 12, fontSize: 16 }} />

@@ -81,7 +81,7 @@ export default function SellerPage() {
       })}
 
       <h2 style={{ marginTop: 32 }}>All Bookings ({bookings.length})</h2>
-      <p>Call £10 - Viewing £30. Credited if they buy. Refunded if they turn up but don’t buy. Kept only on no-show.</p>
+      <p>Call Free - Viewing £30. Credited if they buy. Refunded if they turn up but don’t buy. Kept only on no-show.</p>
       {bookings.length === 0 && <p>No bookings yet. When a buyer makes a pre-qualified offer and books a slot, they will appear here.</p>}
       {bookings.map((b: any) => {
         const car = myCars.find((c: any) => c.id === b.listing_id)

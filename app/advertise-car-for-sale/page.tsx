@@ -19,7 +19,7 @@ export default function Page() {
 
       <div style={{ background: '#e6ffed', padding: 16, borderRadius: 12 }}>
         <h3>The CarFriendly difference</h3>
-        <p><b>【entity-AutoTrader¦canonical_name=AutoTrader】</b> = pay to list, then you get 100 messages from tyrekickers. <b>CarFriendly</b> = free to list, buyers must prove they’re serious with an offer + a paid slot fee before they can contact you.</p>
+        <p><b>Alternative Car Website</b> = pay to list, then you get 100 messages from tyrekickers. <b>CarFriendly</b> = free to list, buyers must prove they’re serious with an offer subject to viewing + an optional slot time fee set by seller before they can contact you.</p>
       </div>
 
       <h3>Perfect for</h3>
