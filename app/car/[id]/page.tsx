@@ -64,7 +64,7 @@ export default function CarPage({ params }: any) {
         {slots.length === 0 && <p>All slots for this car are booked / none added yet.</p>}
         {slots.map((s: any) => (
           <div key={s.id} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10, borderBottom: '1px solid #eee', paddingBottom: 10 }}>
-            <span><b>{s.type}</b> - {s.slot_date} at {s.slot_time} - Fee {String(s.type || '').toLowerCase() === 'call' ? 'FREE' : '£30'} - {s.is_booked ? 'Booked' : 'Free'}</span>
+            <span><b>{s.type}</b> - {s.slot_date} at {s.slot_time} - Fee {String(s.type || '').toLowerCase() === 'call' ? '0' : '£30'} - {s.is_booked ? 'Booked' : 'Free'}</span>
             <button onClick={() => book(s)} disabled={s.is_booked || !unlocked} style={{ background: s.is_booked ? '#ccc' : '#0070f3', color: 'white', padding: '8px 14px', borderRadius: 8, border: 'none', cursor: 'pointer' }}>
               {s.is_booked ? 'Booked' : unlocked ? 'Book This Slot' : 'Make Offer First'}
             </button>
