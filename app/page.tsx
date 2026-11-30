@@ -49,7 +49,7 @@ export default async function Home({ searchParams }: any) {
         {listings?.map((car: any) => (
           <Link key={car.id} href={`/car/${car.id}`} style={{ textDecoration: 'none', color: 'black' }}>
             <div style={{ display: 'flex', gap: 16, border: '1px solid #ddd', padding: 16, marginBottom: 16, borderRadius: 12 }}>
-              <div style={{ width: 180, height: 120, background: '#eee', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>🚗</div>
+              {car.image_url ? (<img src={car.image_url} alt={car.title} style={{ width: 180, height: 120, objectFit: 'cover', borderRadius: 8 }} />) : (<div style={{ width: 180, height: 120, background: '#eee', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>🚗</div>)}
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}><SaveButton listingId={car.id} /></div>
                 <h3 style={{ margin: '0 0 6px' }}>{car.title}</h3>
