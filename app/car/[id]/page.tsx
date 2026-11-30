@@ -48,6 +48,7 @@ export default function CarPage({ params }: any) {
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 700, margin: '0 auto' }}>
       <p><a href="/">Back to cars</a> | <a href="/bookings">My Bookings</a></p>
       <h1>{car.title}</h1>
+      {car.image_url && <img src={car.image_url} alt={car.title} style={{ width: '100%', maxWidth: 600, height: 340, objectFit: 'cover', borderRadius: 12, marginBottom: 16 }} />}
       <p>{car.year} - {car.mileage} miles - {car.postcode}</p>
       <p style={{ fontSize: 28, fontWeight: 'bold' }}>£{car.price}</p>
       <div style={{ border: '1px solid #ddd', padding: 16, borderRadius: 12, marginBottom: 16 }}>
