@@ -16,9 +16,16 @@ export default function SellerPage() {
     setMyCars(mine)
     const ids = mine.map((c: any) => c.id)
     if (ids.length > 0) {
-      const { data: bk } = await supabase.from('bookings').select('*').in('listing_id', ids).order('created_at', { ascending: false })
-      setBookings(bk || [])
-    }
+  // Bookings link via slots, not directly via listing_id
+  const { data: mySlots } = await supabase.from('slots').select('id').in('listing_id', ids)
+  const slotIds = (mySlots || []).map((s: any) => s.id)
+  if (slotIds.length > 0) {
+    const { data: bk } = await supabase.from('bookings').select('*').in('slot_id', slotIds).order('created_at', { ascending: false })
+    setBookings(bk || [])
+  } else {
+    setBookings([])
+  }
+}
     setLoading(false)
   }
 
