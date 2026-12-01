@@ -17,11 +17,19 @@ export default function SellerPage() {
     const ids = mine.map((c: any) => c.id)
     if (ids.length > 0) {
   // Bookings link via slots, not directly via listing_id
-  const { data: mySlots } = await supabase.from('slots').select('id').in('listing_id', ids)
+  const { data: mySlots } = await supabase.from('slots').select('id, listing_id, type, date, time').in('listing_id', ids)
   const slotIds = (mySlots || []).map((s: any) => s.id)
   if (slotIds.length > 0) {
     const { data: bk } = await supabase.from('bookings').select('*').in('slot_id', slotIds).order('created_at', { ascending: false })
     setBookings(bk || [])
+    const slotMap: any = {}
+;(mySlots || []).forEach((s: any) => { slotMap[s.id] = s })
+const enriched = (bk || []).map((b: any) => ({
+  ...b,
+  slot: slotMap[b.slot_id],
+  car: mine.find((c: any) => c.id === slotMap[b.slot_id]?.listing_id)
+}))
+setBookings(enriched)
   } else {
     setBookings([])
   }
@@ -63,7 +71,7 @@ export default function SellerPage() {
       {myCars.map((car: any) => {
         const daysLive = car.created_at ? Math.max(0, Math.floor((new Date().getTime() - new Date(car.created_at).getTime()) / 86400000) + 1) : 1
         const owed = Math.min(daysLive, 60) * 1
-        const carBookings = bookings.filter((b: any) => b.listing_id === car.id)
+        const carBookings = Bookings on this car: {bookings.filter((b: any) => b.slot?.listing_id === car.id)
         return (
           <div key={car.id} style={{ border: '1px solid #ddd', padding: 16, borderRadius: 12, marginBottom: 12 }}>
             <h3 style={{ margin: '0 0 6px' }}>{car.title} - £{car.price}</h3>
