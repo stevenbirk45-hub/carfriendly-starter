@@ -71,7 +71,7 @@ setBookings(enriched)
       {myCars.map((car: any) => {
         const daysLive = car.created_at ? Math.max(0, Math.floor((new Date().getTime() - new Date(car.created_at).getTime()) / 86400000) + 1) : 1
         const owed = Math.min(daysLive, 60) * 1
-        const carBookings = Bookings on this car: {bookings.filter((b: any) => b.slot?.listing_id === car.id)
+        const carBookings = bookings.filter((b: any) => b.slot?.listing_id === car.id)
         return (
           <div key={car.id} style={{ border: '1px solid #ddd', padding: 16, borderRadius: 12, marginBottom: 12 }}>
             <h3 style={{ margin: '0 0 6px' }}>{car.title} - £{car.price}</h3>
