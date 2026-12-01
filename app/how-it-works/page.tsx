@@ -7,14 +7,6 @@ export default function HowItWorks() {
       <h2>For Sellers — Free To List</h2>
       <p><b>1. List free.</b> Add your car, photos, price, and your lowest offer. No upfront fee.</p>
       <p><b>2. £1 / day while it’s live.</b> It accrues while your car is live, billed at the end when it sells. Max £60. Pause anytime — the clock stops when paused.</p>
-      <p><b>3. Commission only if it sells — based on how long it took:</b></p>
-      <ul>
-        <li>1-7 days: 0.9%</li>
-        <li>8-21 days: 1.4%</li>
-        <li>22-45 days: 1.9%</li>
-        <li>46+ days: 2.2%</li>
-      </ul>
-      <p>Capped at £499. Faster sale = lower commission.</p>
 
       <h2>For Buyers — Prove You’re Serious</h2>
       <p><b>1. Make an offer.</b> Your offer must be at or above the seller’s minimum, and it’s subject to viewing.</p>
