@@ -11,7 +11,7 @@ export default function AddCar() {
     const postcode = formData.get('postcode') as string
     const offer_min = Number(formData.get('offer_min'))
 
-    await supabase.from('listings').insert([{ title, price, mileage, year, postcode, offer_min, image_url: formData.get('image_url'), slot_fee_viewing: 30, slot_fee_call: 'Free' }])
+    await supabase.from('listings').insert([{ title, price, mileage, year, postcode, offer_min, image_url: formData.get('image_url'), slot_fee_viewing: 30, slot_fee_call: 0 }])
     redirect('/')
   }
 
