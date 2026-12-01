@@ -14,12 +14,12 @@ export default function Page() {
         <li><b>Set your Offer Gate</b> — e.g. asking £8,950, auto-reject below £8,200. Low offers never reach you.</li>
         <li><b>Pick your slots</b> — you choose when you take Calls and Viewings. Mon-Sun, any time.</li>
         <li><b>Buyer pays a slot fee to book</b> — Call Free, Viewing £30. Credited off price if they buy. Kept by you only if they no-show.</li>
-        <li><b>Sell via Partner Bank Escrow</b> — buyer pays the bank, not you. Bank holds it for 24hr cooling-off, then auto-releases. Commission only on escrow sales.</li>
+        <li><b>Sell via Partner Bank Escrow</b> — buyer pays the bank, not you. Bank holds it for 24hr cooling-off, then auto-releases. No commission on any sale. Seller pays only the £1/day listing fee, max £60.</li>
       </ol>
 
       <div style={{ background: '#f0f7ff', padding: 16, borderRadius: 12 }}>
         <h3>What it costs</h3>
-        <p>Free to list. £1/day while live, billed at the end. Max £60. Pause anytime — clock stops. Commission only if you sell via escrow: 0.9% if sold in 1-7 days, 1.4% in 8-21 days, 1.9% in 22-45 days, 2.2% after that, capped at £499. Cash / bank-transfer direct sale = £0 commission.</p>
+        <p>Free to list. £1/day while live, billed at the end. Max £60. Pause anytime — clock stops. £0 commission.</p>
       </div>
 
       <h3>Why sellers in Preston use CarFriendly</h3>

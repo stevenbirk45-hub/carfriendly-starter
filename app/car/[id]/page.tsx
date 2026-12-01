@@ -59,6 +59,11 @@ export default function CarPage({ params }: any) {
       </div>
       <div style={{ border: '2px solid green', padding: 16, borderRadius: 12 }}>
         <h3 style={{ marginTop: 0 }}>Book a Slot</h3>
+        <div style={{ marginTop: 20, padding: 16, border: '1px solid #ddd', borderRadius: 12 }}>
+  <h3>Ready to buy?</h3>
+  <p>Buy with partner bank escrow. No commission. Seller pays only £1/day listing fee, max £60.</p>
+  <a href={`/car/${car.id}/buy`} style={{ background: '#0070f3', color: 'white', padding: '12px 18px', borderRadius: 8, textDecoration: 'none', display: 'inline-block' }}>Buy This Car with Escrow →</a>
+</div>
         <p>Your email (this is how we find your booking):</p>
         <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="abc@carfriendly.com" style={{ padding: 10, borderRadius: 8, border: '1px solid #ccc', width: '100%', marginBottom: 12 }} />
         {msg && <p style={{ fontWeight: 'bold' }}>{msg}</p>}

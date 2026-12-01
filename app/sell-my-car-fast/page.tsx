@@ -5,7 +5,7 @@ export default function Page() {
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 800, margin: '0 auto' }}>
       <p><Link href="/">← Back to CarFriendly</Link></p>
       <h1 style={{ fontSize: 38, lineHeight: 1.1 }}>Sell My Car Fast — Get a Real Buyer This Week</h1>
-      <p style={{ fontSize: 18, color: '#333' }}>Want it gone fast? Price it for a fast sale, set a low Offer Gate, and open lots of slots this week. Faster sale = lower commission too — 0.9% if sold in 7 days.</p>
+      <p style={{ fontSize: 18, color: '#333' }}>Want it gone fast? Price it for a fast sale, set a low Offer Gate, and open lots of slots this week. Faster sale = Listing fee (£1/day, max £60)</p>
       <Link href="/add-car" style={{ display: 'inline-block', background: '#00a651', color: 'white', padding: '14px 24px', borderRadius: 8, textDecoration: 'none', fontWeight: 'bold', fontSize: 18 }}>Sell My Car Fast →</Link>
 
       <h2 style={{ marginTop: 32 }}>The 3-day fast-sale playbook</h2>
