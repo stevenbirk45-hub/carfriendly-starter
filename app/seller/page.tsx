@@ -16,24 +16,24 @@ export default function SellerPage() {
     setMyCars(mine)
     const ids = mine.map((c: any) => c.id)
     if (ids.length > 0) {
-  // Bookings link via slots, not directly via listing_id
-  const { data: mySlots } = await supabase.from('slots').select('id, listing_id, type, date, time').in('listing_id', ids)
-  const slotIds = (mySlots || []).map((s: any) => s.id)
-  if (slotIds.length > 0) {
-    const { data: bk } = await supabase.from('bookings').select('*').in('slot_id', slotIds).order('created_at', { ascending: false })
-    setBookings(bk || [])
-    const slotMap: any = {}
-;(mySlots || []).forEach((s: any) => { slotMap[s.id] = s })
-const enriched = (bk || []).map((b: any) => ({
-  ...b,
-  slot: slotMap[b.slot_id],
-  car: mine.find((c: any) => c.id === slotMap[b.slot_id]?.listing_id)
-}))
-setBookings(enriched)
-  } else {
-    setBookings([])
-  }
-}
+      // Bookings link via slots, not directly via listing_id
+      const { data: mySlots } = await supabase.from('slots').select('id, listing_id, type, slot_date, slot_time').in('listing_id', ids)
+      const slotIds = (mySlots || []).map((s: any) => s.id)
+      if (slotIds.length > 0) {
+        const { data: bk } = await supabase.from('bookings').select('*').in('slot_id', slotIds).order('created_at', { ascending: false })
+        const slotMap: any = {}
+        ;(mySlots || []).forEach((s: any) => { slotMap[s.id] = s })
+        const enriched = (bk || []).map((b: any) => ({
+          ...b,
+          slot: slotMap[b.slot_id],
+          car: mine.find((c: any) => c.id === slotMap[b.slot_id]?.listing_id)
+        }))
+        setBookings(enriched)
+      } else {
+        setBookings([])
+      }
+    }
+        
     setLoading(false)
   }
 
@@ -99,10 +99,9 @@ setBookings(enriched)
       <p>Call Free - Viewing £30. Credited if they buy. Refunded if they turn up but don’t buy. Kept only on no-show.</p>
       {bookings.length === 0 && <p>No bookings yet. When a buyer makes a pre-qualified offer and books a slot, they will appear here.</p>}
       {bookings.map((b: any) => {
-        const car = myCars.find((c: any) => c.id === b.listing_id)
         return (
           <div key={b.id} style={{ border: '1px solid #ddd', padding: 14, borderRadius: 12, marginBottom: 10 }}>
-            <b>{car?.title || 'Car'}</b> - {b.slot_type || b.type || 'Slot'} - {b.slot_date || b.date || ''} {b.slot_time || b.time || ''}
+            <b>{b.car?.title || 'Car'}</b> - {b.slot?.type || 'Slot'} - {b.slot?.slot_date || ''} {b.slot?.slot_time || ''}
             <p style={{ margin: '6px 0 0', color: '#555' }}>Buyer: {b.buyer_name || b.name || b.buyer_email || '-'} - Offer: £{b.offer_amount || b.offer || '-'} - Status: {b.status || 'Booked'}</p>
           </div>
         )
