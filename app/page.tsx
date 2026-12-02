@@ -23,7 +23,7 @@ export default async function Home({ searchParams }: any) {
       <p style={{ color: '#555', marginTop: 0 }}>Car Buying, The Friendly Way. No Tyrekickers. Only Real Buyers.</p>
       <p style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <a href="/sell-my-car-free" style={{ background: '#0070f3', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Sell My Car Free</a>
-        <a href="/how-it-works" style={{ background: '#fff', color: '#111', padding: '10px 16px', borderRadius: 8, textDecoration: 'none', border: '1px solid #111' }}>How It Works / Fees</a> | <Link href="/terms">Terms & Contact</Link> | <Link href="/about">Why CarFriendly</Link> | <Link href="/privacy">Privacy</Link>
+        <a href="/how-it-works" style={{ background: '#fff', color: '#111', padding: '10px 16px', borderRadius: 8, textDecoration: 'none', border: '1px solid #111' }}>How It Works / Fees</a>
         <a href="/advertise-car-for-sale" style={{ background: '#111', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Advertise Car For Sale</a>
         <a href="/sell-my-car-fast" style={{ background: '#00a651', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Sell My Car Fast</a>
       </p>
@@ -34,16 +34,16 @@ export default async function Home({ searchParams }: any) {
       </p>
       <p><a href="/add-car" style={{ background: '#0070f3', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>+ List My Car Free</a> | <a href="/login">Log In</a> | <a href="/saved">♥ My Saved Cars</a> | <a href="/garage">🏠 My Garage</a> | <a href="/seller">🏪 Seller Dashboard</a></p>
 
-      {/* --- AUTOTRADER STYLE FILTERS - GREEN --- */}
+      {/* --- 【entity-AUTOTRADER¦canonical_name=AUTOTRADER】 STYLE FILTERS - GREEN --- */}
       <form method="get" style={{ background: '#dcfce7', border: '1px solid #86efac', padding: 16, borderRadius: 12, margin: '20px 0', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 150 }}>
           <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>BRAND</label>
           <select name="brand" defaultValue={brand} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }}>
             <option value="">All Brands</option>
-            <option value="Tesla"> Tesla</option>
-            <option value="Ford"> Ford</option>
-            <option value="BMW"> BMW</option>
-            <option value="Audi"> Audi</option>
+            <option value="【entity-Tesla¦canonical_name=Tesla】">【entity-Tesla¦canonical_name=Tesla】</option>
+            <option value="【entity-Ford¦canonical_name=Ford】">【entity-Ford¦canonical_name=Ford】</option>
+            <option value="【entity-BMW¦canonical_name=BMW】">【entity-BMW¦canonical_name=BMW】</option>
+            <option value="【entity-Audi¦canonical_name=Audi】">【entity-Audi¦canonical_name=Audi】</option>
           </select>
         </div>
         <div style={{ flex: 1, minWidth: 150 }}>
@@ -101,6 +101,19 @@ export default async function Home({ searchParams }: any) {
           </Link>
         ))}
       </AuthGate>
+
+      {/* --- FOOTER --- */}
+      <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
+        <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
+        <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
+        <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
+          <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>
+          <Link href="/about" style={{ color: 'white' }}>Why CarFriendly</Link>
+          <Link href="/privacy" style={{ color: 'white' }}>Privacy</Link>
+        </p>
+        <p style={{ margin: '16px 0 0', fontSize: 13, color: '#bbf7d0' }}>Contact: abc@carfriendly.com • © 2026 CarFriendly</p>
+      </footer>
     </main>
   )
 }
