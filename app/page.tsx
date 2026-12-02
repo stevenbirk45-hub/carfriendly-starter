@@ -19,7 +19,7 @@ export default async function Home({ searchParams }: any) {
       <p style={{ color: '#555', marginTop: 0 }}>Car Buying, The Friendly Way. No Tyrekickers. Only Real Buyers.</p>
       <p style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <a href="/sell-my-car-free" style={{ background: '#0070f3', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Sell My Car Free</a>
-        <a href="/how-it-works" style={{ background: '#fff', color: '#111', padding: '10px 16px', borderRadius: 8, textDecoration: 'none', border: '1px solid #111' }}>How It Works / Fees</a> | <Link href="/terms">Terms & Contact</Link>
+        <a href="/how-it-works" style={{ background: '#fff', color: '#111', padding: '10px 16px', borderRadius: 8, textDecoration: 'none', border: '1px solid #111' }}>How It Works / Fees</a> | <Link href="/terms">Terms & Contact</Link> | <Link href="/about">Why CarFriendly</Link> | <Link href="/privacy">Privacy</Link>
         <a href="/advertise-car-for-sale" style={{ background: '#111', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Advertise Car For Sale</a>
         <a href="/sell-my-car-fast" style={{ background: '#00a651', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Sell My Car Fast</a>
       </p>
