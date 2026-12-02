@@ -7,15 +7,19 @@ import AuthGate from './components/AuthGate'
 export default async function Home({ searchParams }: any) {
   const sp = await searchParams
   const q = sp?.q || ''
+  const brand = sp?.brand || ''
+  const model = sp?.model || ''
   const maxPrice = Number(sp?.maxPrice || 999999)
   const maxMileage = Number(sp?.maxMileage || 999999)
   const minYear = Number(sp?.minYear || 0)
   let query = supabase.from('listings').select('*').lte('price', maxPrice).lte('mileage', maxMileage).gte('year', minYear)
   if (q) query = query.ilike('title', `%${q}%`)
+  if (brand) query = query.ilike('title', `%${brand}%`)
+  if (model) query = query.ilike('title', `%${model}%`)
   const { data: listings } = await query
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 900, margin: '0 auto' }}>
-      <h1 style={{ fontSize: 32, marginBottom: 4 }}>CarFriendly</h1>
+    <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
+      <h1 style={{ fontSize: 32, marginBottom: 4, color: '#15803d' }}>CarFriendly</h1>
       <p style={{ color: '#555', marginTop: 0 }}>Car Buying, The Friendly Way. No Tyrekickers. Only Real Buyers.</p>
       <p style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <a href="/sell-my-car-free" style={{ background: '#0070f3', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Sell My Car Free</a>
@@ -29,34 +33,69 @@ export default async function Home({ searchParams }: any) {
         <a href="/cheap-finance-car" style={{ background: '#6b21a8', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Cheap Finance Car</a>
       </p>
       <p><a href="/add-car" style={{ background: '#0070f3', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>+ List My Car Free</a> | <a href="/login">Log In</a> | <a href="/saved">♥ My Saved Cars</a> | <a href="/garage">🏠 My Garage</a> | <a href="/seller">🏪 Seller Dashboard</a></p>
-      <form method="get" style={{ border: '1px solid #ddd', padding: 16, borderRadius: 12, margin: '20px 0', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <input name="q" defaultValue={q} placeholder="Search e.g. Tesla Model 3" style={{ padding: 12, borderRadius: 8, border: '1px solid #ccc', flex: 1 }} />
-        <input name="maxPrice" type="number" defaultValue={sp?.maxPrice || ''} placeholder="Max price £" style={{ padding: 10, fontSize: 15, flex: 1, minWidth: 110 }} />
-        <input name="maxMileage" type="number" defaultValue={sp?.maxMileage || ''} placeholder="Max mileage" style={{ padding: 10, fontSize: 15, flex: 1, minWidth: 110 }} />
-        <input name="minYear" type="number" defaultValue={sp?.minYear || ''} placeholder="Min year e.g. 2020" style={{ padding: 10, fontSize: 15, flex: 1, minWidth: 110 }} />
-        <button type="submit" style={{ padding: '10px 20px', background: '#111', color: 'white', border: 'none', borderRadius: 8 }}>Search</button>
-        <a href="/" style={{ padding: '10px 12px', textDecoration: 'none', color: '#555' }}>Clear</a>
+
+      {/* --- AUTOTRADER STYLE FILTERS - GREEN --- */}
+      <form method="get" style={{ background: '#dcfce7', border: '1px solid #86efac', padding: 16, borderRadius: 12, margin: '20px 0', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: 150 }}>
+          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>BRAND</label>
+          <select name="brand" defaultValue={brand} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }}>
+            <option value="">All Brands</option>
+            <option value="【entity-Tesla¦canonical_name=Tesla】">【entity-Tesla¦canonical_name=Tesla】</option>
+            <option value="【entity-Ford¦canonical_name=Ford】">【entity-Ford¦canonical_name=Ford】</option>
+            <option value="【entity-BMW¦canonical_name=BMW】">【entity-BMW¦canonical_name=BMW】</option>
+            <option value="【entity-Audi¦canonical_name=Audi】">【entity-Audi¦canonical_name=Audi】</option>
+          </select>
+        </div>
+        <div style={{ flex: 1, minWidth: 150 }}>
+          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MODEL</label>
+          <select name="model" defaultValue={model} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }}>
+            <option value="">All Models</option>
+            <option value="Model 3">【entity-Tesla¦canonical_name=Tesla】 Model 3</option>
+            <option value="Focus">【entity-Ford¦canonical_name=Ford】 Focus</option>
+            <option value="3 Series">【entity-BMW¦canonical_name=BMW】 3 Series</option>
+            <option value="A3">【entity-Audi¦canonical_name=Audi】 A3</option>
+          </select>
+        </div>
+        <div style={{ flex: 1, minWidth: 130 }}>
+          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MIN YEAR</label>
+          <select name="minYear" defaultValue={sp?.minYear || ''} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }}>
+            <option value="">Any Year</option>
+            <option value="2019">2019+</option>
+            <option value="2020">2020+</option>
+            <option value="2021">2021+</option>
+          </select>
+        </div>
+        <div style={{ flex: 1, minWidth: 130 }}>
+          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MAX PRICE</label>
+          <input name="maxPrice" type="number" defaultValue={sp?.maxPrice || ''} placeholder="Max price £" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }} />
+        </div>
+        <div style={{ flex: 1, minWidth: 130 }}>
+          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MAX MILEAGE</label>
+          <input name="maxMileage" type="number" defaultValue={sp?.maxMileage || ''} placeholder="Max mileage" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }} />
+        </div>
+        <div style={{ flex: 2, minWidth: 180 }}>
+          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>SEARCH</label>
+          <input name="q" defaultValue={q} placeholder="Search e.g. Tesla Model 3" style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }} />
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+          <button type="submit" style={{ padding: '12px 20px', background: '#15803d', color: 'white', border: 'none', borderRadius: 8, fontWeight: 'bold', cursor: 'pointer' }}>Search</button>
+          <a href="/" style={{ padding: '12px 12px', textDecoration: 'none', color: '#555', background: 'white', borderRadius: 8, border: '1px solid #ccc' }}>Clear</a>
+        </div>
       </form>
       <SaveSearchButton q={q} maxPrice={sp?.maxPrice} maxMileage={sp?.maxMileage} minYear={sp?.minYear} />
-      <form action={async (formData: FormData) => {
-  'use server'
-  const { supabase } = await import('../lib/supabase')
-  // This runs on server - we can't get user here easily in this simple version,
-  // so we save via client below instead. This is a placeholder that redirects to saved page.
-}} style={{ display: 'none' }}></form>
       <AuthGate>
-        <h2>Live Cars From Database: {listings?.length} {q && `(for "${q}")`}</h2>
+        <h2>Live Cars From Database: {listings?.length} {q && `(for "${q}")`} {brand && `• ${brand}`} {model && `• ${model}`}</h2>
         {(listings || []).length === 0 && <p>No cars match those filters.</p>}
         {listings?.map((car: any) => (
           <Link key={car.id} href={`/car/${car.id}`} style={{ textDecoration: 'none', color: 'black' }}>
-            <div style={{ display: 'flex', gap: 16, border: '1px solid #ddd', padding: 16, marginBottom: 16, borderRadius: 12 }}>
-              {car.image_url ? (<img src={car.image_url} alt={car.title} style={{ width: 180, height: 120, objectFit: 'cover', borderRadius: 8 }} />) : (<div style={{ width: 180, height: 120, background: '#eee', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>🚗</div>)}
+            <div style={{ display: 'flex', gap: 16, border: '1px solid #bbf7d0', background: 'white', padding: 16, marginBottom: 16, borderRadius: 12 }}>
+              {car.image_url ? (<img src={car.image_url} alt={car.title} style={{ width: 180, height: 120, objectFit: 'cover', borderRadius: 8 }} />) : (<div style={{ width: 180, height: 120, background: '#dcfce7', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>🚗</div>)}
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}><SaveButton listingId={car.id} /></div>
                 <h3 style={{ margin: '0 0 6px' }}>{car.title}</h3>
                 <p style={{ margin: '0 0 6px', color: '#333' }}>{car.year} • {car.mileage} miles • {car.postcode}</p>
-                <p style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 'bold' }}>£{car.price}</p>
-                <p style={{ margin: 0, fontSize: 14, background: '#f0f7ff', padding: '8px 10px', borderRadius: 6 }}>🔒 Offer £{car.offer_min}+ to unlock slots | 📞 Call {Number(car.slot_fee_call) === 0 ? 'FREE' : '£' + car.slot_fee_call} | 👀 Viewing £{car.slot_fee_viewing} — Click to make offer →</p>
+                <p style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 'bold', color: '#15803d' }}>£{car.price}</p>
+                <p style={{ margin: 0, fontSize: 14, background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '8px 10px', borderRadius: 6 }}>🔒 Offer £{car.offer_min}+ to unlock slots | 📞 Call {Number(car.slot_fee_call) === 0 ? 'FREE' : '£' + car.slot_fee_call} | 👀 Viewing £{car.slot_fee_viewing} — Click to make offer →</p>
               </div>
             </div>
           </Link>
