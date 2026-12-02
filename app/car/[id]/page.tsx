@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
+import Link from 'next/link'
 
 export default function CarPage({ params }: any) {
   const [car, setCar] = useState<any>(null)
@@ -41,42 +42,56 @@ export default function CarPage({ params }: any) {
     setSlots(s || [])
   }
 
-  if (!car) return <main style={{ padding: 24, fontFamily: 'sans-serif' }}>Loading car...</main>
+  if (!car) return <main style={{ padding: 24, fontFamily: 'sans-serif', background: '#f0fdf4', minHeight: '100vh' }}>Loading car...</main>
   const unlocked = offer !== '' && Number(offer) >= Number(car.offer_min)
 
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 700, margin: '0 auto' }}>
-      <p><a href="/">Back to cars</a> | <a href="/bookings">My Bookings</a></p>
-      <h1>{car.title}</h1>
-      {car.image_url && <img src={car.image_url} alt={car.title} style={{ width: '100%', maxWidth: 600, height: 340, objectFit: 'cover', borderRadius: 12, marginBottom: 16 }} />}
-      <p>{car.year} - {car.mileage} miles - {car.postcode}</p>
-      <p style={{ fontSize: 28, fontWeight: 'bold' }}>£{car.price}</p>
-      <div style={{ border: '1px solid #ddd', padding: 16, borderRadius: 12, marginBottom: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Make a Pre-Qualifying Offer</h3>
-        <p>Seller will only unlock slots if your offer is <b>£{car.offer_min}</b> or more.</p>
-        <input value={offer} onChange={e => setOffer(e.target.value)} type="number" placeholder={'e.g. ' + car.offer_min} style={{ padding: 10, borderRadius: 8, border: '1px solid #ccc', marginRight: 8 }} />
-        <span>{unlocked ? 'Offer accepted - slots unlocked below' : 'Type an offer to unlock slots'}</span>
-      </div>
-      <div style={{ border: '2px solid green', padding: 16, borderRadius: 12 }}>
-        <h3 style={{ marginTop: 0 }}>Book a Slot</h3>
-        <div style={{ marginTop: 20, padding: 16, border: '1px solid #ddd', borderRadius: 12 }}>
-  <h3>Ready to buy?</h3>
-  <p>Buy with partner bank escrow. No commission. Seller pays only £1/day listing fee, max £60.</p>
-  <a href={`/car/${car.id}/buy`} style={{ background: '#0070f3', color: 'white', padding: '12px 18px', borderRadius: 8, textDecoration: 'none', display: 'inline-block' }}>Buy This Car with Escrow →</a>
-</div>
-        <p>Your email (this is how we find your booking):</p>
-        <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="abc@carfriendly.com" style={{ padding: 10, borderRadius: 8, border: '1px solid #ccc', width: '100%', marginBottom: 12 }} />
-        {msg && <p style={{ fontWeight: 'bold' }}>{msg}</p>}
-        {slots.length === 0 && <p>All slots for this car are booked / none added yet.</p>}
-        {slots.map((s: any) => (
-          <div key={s.id} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10, borderBottom: '1px solid #eee', paddingBottom: 10 }}>
-            <span><b>{s.type}</b> - {s.slot_date} at {s.slot_time} - Fee {String(s.type || '').toLowerCase() === 'call' ? '£0' : '£30'} - {s.is_booked ? 'Booked' : 'Available'}</span>
-            <button onClick={() => book(s)} disabled={s.is_booked || !unlocked} style={{ background: s.is_booked ? '#ccc' : '#0070f3', color: 'white', padding: '8px 14px', borderRadius: 8, border: 'none', cursor: 'pointer' }}>
-              {s.is_booked ? 'Booked' : unlocked ? 'Book This Slot' : 'Make Offer First'}
-            </button>
+    <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
+      <div style={{ maxWidth: 700, margin: '0 auto' }}>
+        <p><Link href="/">Back to cars</Link> | <Link href="/bookings">My Bookings</Link></p>
+        <h1 style={{ color: '#15803d' }}>{car.title}</h1>
+        {car.image_url && <img src={car.image_url} alt={car.title} style={{ width: '100%', maxWidth: 600, height: 340, objectFit: 'cover', borderRadius: 12, marginBottom: 16, border: '1px solid #bbf7d0' }} />}
+        <p>{car.year} - {car.mileage} miles - {car.postcode}</p>
+        <p style={{ fontSize: 28, fontWeight: 'bold', color: '#15803d' }}>£{car.price}</p>
+        <div style={{ border: '1px solid #bbf7d0', background: 'white', padding: 16, borderRadius: 12, marginBottom: 16 }}>
+          <h3 style={{ marginTop: 0, color: '#166534' }}>Make a Pre-Qualifying Offer</h3>
+          <p>Seller will only unlock slots if your offer is <b>£{car.offer_min}</b> or more.</p>
+          <input value={offer} onChange={e => setOffer(e.target.value)} type="number" placeholder={'e.g. ' + car.offer_min} style={{ padding: 10, borderRadius: 8, border: '1px solid #86efac', marginRight: 8 }} />
+          <span>{unlocked ? 'Offer accepted - slots unlocked below' : 'Type an offer to unlock slots'}</span>
+        </div>
+        <div style={{ border: '2px solid #15803d', background: '#dcfce7', padding: 16, borderRadius: 12 }}>
+          <h3 style={{ marginTop: 0, color: '#166534' }}>Book a Slot</h3>
+          <div style={{ marginTop: 20, padding: 16, border: '1px solid #bbf7d0', background: 'white', borderRadius: 12 }}>
+            <h3 style={{ marginTop: 0, color: '#166534' }}>Ready to buy?</h3>
+            <p>Buy with partner bank escrow. No commission. Seller pays only £1/day listing fee, max £60.</p>
+            <Link href={`/car/${car.id}/buy`} style={{ background: '#15803d', color: 'white', padding: '12px 18px', borderRadius: 8, textDecoration: 'none', display: 'inline-block', fontWeight: 'bold' }}>Buy This Car with Escrow →</Link>
           </div>
-        ))}
-        {!unlocked && <p style={{ color: '#555' }}>Tip: type offer {car.offer_min} or more above to unlock the Book buttons.</p>}
+          <p style={{ marginTop: 16 }}>Your email (this is how we find your booking):</p>
+          <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="abc@carfriendly.com" style={{ padding: 10, borderRadius: 8, border: '1px solid #86efac', width: '100%', marginBottom: 12 }} />
+          {msg && <p style={{ fontWeight: 'bold' }}>{msg}</p>}
+          {slots.length === 0 && <p>All slots for this car are booked / none added yet.</p>}
+          {slots.map((s: any) => (
+            <div key={s.id} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10, borderBottom: '1px solid #bbf7d0', background: 'white', borderRadius: 8, padding: 10 }}>
+              <span><b>{s.type}</b> - {s.slot_date} at {s.slot_time} - Fee {String(s.type || '').toLowerCase() === 'call' ? '£0' : '£30'} - {s.is_booked ? 'Booked' : 'Available'}</span>
+              <button onClick={() => book(s)} disabled={s.is_booked || !unlocked} style={{ background: s.is_booked ? '#ccc' : '#15803d', color: 'white', padding: '8px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontWeight: 'bold' }}>
+                {s.is_booked ? 'Booked' : unlocked ? 'Book This Slot' : 'Make Offer First'}
+              </button>
+            </div>
+          ))}
+          {!unlocked && <p style={{ color: '#555' }}>Tip: type offer {car.offer_min} or more above to unlock the Book buttons.</p>}
+        </div>
+
+        <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
+          <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
+          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
+          <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
+            <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>
+            <Link href="/about" style={{ color: 'white' }}>Why CarFriendly</Link>
+            <Link href="/privacy" style={{ color: 'white' }}>Privacy</Link>
+          </p>
+          <p style={{ margin: '16px 0 0', fontSize: 13, color: '#bbf7d0' }}>Contact: abc@carfriendly.com • © 2026 CarFriendly</p>
+        </footer>
       </div>
     </main>
   )
