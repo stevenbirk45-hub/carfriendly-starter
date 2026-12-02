@@ -10,9 +10,12 @@ export default async function Home({ searchParams }: any) {
   const brand = sp?.brand || ''
   const model = sp?.model || ''
   const maxPrice = Number(sp?.maxPrice || 999999)
+  const minPrice = Number(sp?.minPrice || 0)
   const maxMileage = Number(sp?.maxMileage || 999999)
+  const minMileage = Number(sp?.minMileage || 0)
   const minYear = Number(sp?.minYear || 0)
-  let query = supabase.from('listings').select('*').lte('price', maxPrice).lte('mileage', maxMileage).gte('year', minYear)
+  const maxYear = Number(sp?.maxYear || 9999)
+  let query = supabase.from('listings').select('*').lte('price', maxPrice).gte('price', minPrice).lte('mileage', maxMileage).gte('mileage', minMileage).gte('year', minYear).lte('year', maxYear)
   if (q) query = query.ilike('title', `%${q}%`)
   if (brand) query = query.ilike('title', `%${brand}%`)
   if (model) query = query.ilike('title', `%${model}%`)
@@ -34,21 +37,21 @@ export default async function Home({ searchParams }: any) {
       </p>
       <p><a href="/add-car" style={{ background: '#0070f3', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>+ List My Car Free</a> | <a href="/login">Log In</a> | <a href="/saved">♥ My Saved Cars</a> | <a href="/garage">🏠 My Garage</a> | <a href="/seller">🏪 Seller Dashboard</a></p>
 
-      {/* --- 【entity-AUTOTRADER¦canonical_name=AUTOTRADER】 STYLE FILTERS - GREEN --- */}
-      <form method="get" style={{ background: '#dcfce7', border: '1px solid #86efac', padding: 16, borderRadius: 12, margin: '20px 0', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      {/* --- CAR SEARCH FILTERS - GREEN --- */}
+      <form method="get" style={{ background: '#dcfce7', border: '1px solid #86efac', padding: 20, borderRadius: 12, margin: '20px 0', display: 'flex', gap: 16, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 150 }}>
           <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>BRAND</label>
-          <select name="brand" defaultValue={brand} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }}>
+          <select name="brand" defaultValue={brand} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }}>
             <option value="">All Brands</option>
-            <option value="【entity-Tesla¦canonical_name=Tesla】">【entity-Tesla¦canonical_name=Tesla】</option>
-            <option value="【entity-Ford¦canonical_name=Ford】">【entity-Ford¦canonical_name=Ford】</option>
-            <option value="【entity-BMW¦canonical_name=BMW】">【entity-BMW¦canonical_name=BMW】</option>
-            <option value="【entity-Audi¦canonical_name=Audi】">【entity-Audi¦canonical_name=Audi】</option>
+            <option value="【entity-tesla¦canonical_name=tesla】">【entity-tesla¦canonical_name=tesla】</option>
+            <option value="【entity-ford¦canonical_name=ford】">【entity-ford¦canonical_name=ford】</option>
+            <option value="【entity-bmw¦canonical_name=bmw】">【entity-bmw¦canonical_name=bmw】</option>
+            <option value="【entity-audi¦canonical_name=audi】">【entity-audi¦canonical_name=audi】</option>
           </select>
         </div>
         <div style={{ flex: 1, minWidth: 150 }}>
           <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MODEL</label>
-          <select name="model" defaultValue={model} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }}>
+          <select name="model" defaultValue={model} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }}>
             <option value="">All Models</option>
             <option value="Model 3">Model 3</option>
             <option value="Focus">Focus</option>
@@ -58,26 +61,43 @@ export default async function Home({ searchParams }: any) {
         </div>
         <div style={{ flex: 1, minWidth: 130 }}>
           <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MIN YEAR</label>
-          <select name="minYear" defaultValue={sp?.minYear || ''} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }}>
-            <option value="">Any Year</option>
+          <select name="minYear" defaultValue={sp?.minYear || ''} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }}>
+            <option value="">Any</option>
             <option value="2019">2019+</option>
             <option value="2020">2020+</option>
             <option value="2021">2021+</option>
           </select>
         </div>
         <div style={{ flex: 1, minWidth: 130 }}>
+          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MAX YEAR</label>
+          <select name="maxYear" defaultValue={sp?.maxYear || ''} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }}>
+            <option value="">Any</option>
+            <option value="2019">Up to 2019</option>
+            <option value="2020">Up to 2020</option>
+            <option value="2021">Up to 2021</option>
+          </select>
+        </div>
+        <div style={{ flex: 1, minWidth: 130 }}>
+          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MIN PRICE</label>
+          <input name="minPrice" type="number" defaultValue={sp?.minPrice || ''} placeholder="Min price £" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }} />
+        </div>
+        <div style={{ flex: 1, minWidth: 130 }}>
           <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MAX PRICE</label>
-          <input name="maxPrice" type="number" defaultValue={sp?.maxPrice || ''} placeholder="Max price £" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }} />
+          <input name="maxPrice" type="number" defaultValue={sp?.maxPrice || ''} placeholder="Max price £" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }} />
+        </div>
+        <div style={{ flex: 1, minWidth: 130 }}>
+          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MIN MILEAGE</label>
+          <input name="minMileage" type="number" defaultValue={sp?.minMileage || ''} placeholder="Min mileage" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }} />
         </div>
         <div style={{ flex: 1, minWidth: 130 }}>
           <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MAX MILEAGE</label>
-          <input name="maxMileage" type="number" defaultValue={sp?.maxMileage || ''} placeholder="Max mileage" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }} />
+          <input name="maxMileage" type="number" defaultValue={sp?.maxMileage || ''} placeholder="Max mileage" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }} />
         </div>
-        <div style={{ flex: 2, minWidth: 180 }}>
+        <div style={{ flex: 2, minWidth: 200 }}>
           <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>SEARCH</label>
-          <input name="q" defaultValue={q} placeholder="Search e.g. Tesla Model 3" style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }} />
+          <input name="q" defaultValue={q} placeholder="Search e.g. Model 3" style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }} />
         </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end' }}>
           <button type="submit" style={{ padding: '12px 20px', background: '#15803d', color: 'white', border: 'none', borderRadius: 8, fontWeight: 'bold', cursor: 'pointer' }}>Search</button>
           <a href="/" style={{ padding: '12px 12px', textDecoration: 'none', color: '#555', background: 'white', borderRadius: 8, border: '1px solid #ccc' }}>Clear</a>
         </div>
