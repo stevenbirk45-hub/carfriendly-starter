@@ -1,0 +1,69 @@
+import Link from 'next/link'
+
+export default function TermsPage() {
+  return (
+    <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 800, margin: '0 auto', lineHeight: 1.6 }}>
+      <p><Link href="/">Back to cars</Link></p>
+      <h1>Terms & Contact</h1>
+      <p style={{ color: '#555' }}>Plain wording. No hidden fees. No commission ever.</p>
+
+      <h2>1. What CarFriendly is</h2>
+      <p>CarFriendly is a marketplace where sellers list cars and buyers make pre-qualified offers and book a Call or a Viewing. We do not sell cars ourselves and we never own your car.</p>
+
+      <h2>2. No commission - ever</h2>
+      <p><b>We take 0% commission.</b> The seller keeps 100% of the sale price. The buyer pays the agreed price to the seller. CarFriendly never takes a cut of the sale.</p>
+
+      <h2>3. Listing fee - £1/day, max £60</h2>
+      <ul>
+        <li>Seller pays <b>£1 per day</b> while the advert is live.</li>
+        <li>Max <b>£60</b> - the clock stops at 60 days.</li>
+        <li>Clock <b>stops</b> when you Pause the advert or mark it Sold.</li>
+        <li>Clock <b>restarts</b> when you Resume.</li>
+        <li>Billed at the end of the listing.</li>
+        <li>Listing is free to create. You only pay for days live.</li>
+      </ul>
+
+      <h2>4. Calls & Viewings</h2>
+      <ul>
+        <li><b>Call - FREE.</b> Buyer makes an offer, books a Call slot, talks to the seller.</li>
+        <li><b>Viewing - £30.</b> Buyer makes an offer, books a Viewing slot, meets to see the car.</li>
+        <li>All offers are <b>subject to viewing</b> unless buyer and seller agree otherwise in writing.</li>
+      </ul>
+
+      <h2>5. Viewing slot fee - what happens to the £30</h2>
+      <ul>
+        <li><b>If buyer buys the car:</b> the £30 is <b>credited</b> - taken off the price / counted towards the purchase.</li>
+        <li><b>If buyer turns up but does not buy:</b> the £30 is <b>refunded</b> to the buyer.</li>
+        <li><b>If buyer does not turn up (no-show):</b> the £30 is <b>kept</b> - to cover the seller&apos;s time.</li>
+        <li>Call slots are always FREE, so no fee rules apply.</li>
+      </ul>
+
+      <h2>6. Money & escrow</h2>
+      <p>Money for the car is held by a <b>partner bank escrow</b> account. CarFriendly never touches your money and never holds it in our own account.</p>
+      <p>The buyer&apos;s payment is released to the seller only after the sale is confirmed and the cooling-off period has passed.</p>
+
+      <h2>7. 24-hour cooling-off</h2>
+      <p>After a purchase is agreed, the buyer has <b>24 hours cooling-off</b> to change their mind. If they cancel within 24 hours, the sale is cancelled and money is returned under the escrow rules.</p>
+
+      <h2>8. Buyer & Seller responsibilities</h2>
+      <ul>
+        <li>Sellers must describe the car honestly - year, mileage, price, postcode, lowest offer, and any known faults.</li>
+        <li>Buyers must turn up on time for booked slots or cancel in advance.</li>
+        <li>Buyers must not use the site to contact sellers outside CarFriendly to avoid fees.</li>
+        <li>Either side can report a problem to us - see Contact below.</li>
+      </ul>
+
+      <h2>9. Contact us</h2>
+      <p>For any question, problem, refund, or complaint:</p>
+      <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '16px', borderRadius: 12 }}>
+        <p style={{ margin: '0 0 6px' }}><b>Email:</b> abc@carfriendly.com</p>
+        <p style={{ margin: 0 }}>We aim to reply within 1 working day.</p>
+      </div>
+      <p style={{ marginTop: 16 }}>By using CarFriendly you agree to these terms.</p>
+
+      <p style={{ marginTop: 32 }}>
+        <Link href="/" style={{ background: '#111', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Back to cars</Link>
+      </p>
+    </main>
+  )
+}
