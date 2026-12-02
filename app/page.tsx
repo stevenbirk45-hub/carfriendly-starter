@@ -40,10 +40,10 @@ export default async function Home({ searchParams }: any) {
           <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>BRAND</label>
           <select name="brand" defaultValue={brand} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }}>
             <option value="">All Brands</option>
-            <option value=" Tesla"> Tesla</option>
-            <option value=" Ford"> Ford</option>
-            <option value=" BMW"> BMW</option>
-            <option value=" Audi"> Audi</option>
+            <option value="Tesla"> Tesla</option>
+            <option value="Ford"> Ford</option>
+            <option value="BMW"> BMW</option>
+            <option value="Audi"> Audi</option>
           </select>
         </div>
         <div style={{ flex: 1, minWidth: 150 }}>
