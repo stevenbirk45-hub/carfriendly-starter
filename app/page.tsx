@@ -40,20 +40,20 @@ export default async function Home({ searchParams }: any) {
           <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>BRAND</label>
           <select name="brand" defaultValue={brand} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }}>
             <option value="">All Brands</option>
-            <option value="【entity-Tesla¦canonical_name=Tesla】">【entity-Tesla¦canonical_name=Tesla】</option>
-            <option value="【entity-Ford¦canonical_name=Ford】">【entity-Ford¦canonical_name=Ford】</option>
-            <option value="【entity-BMW¦canonical_name=BMW】">【entity-BMW¦canonical_name=BMW】</option>
-            <option value="【entity-Audi¦canonical_name=Audi】">【entity-Audi¦canonical_name=Audi】</option>
+            <option value=" Tesla"> Tesla</option>
+            <option value=" Ford"> Ford</option>
+            <option value=" BMW"> BMW</option>
+            <option value=" Audi"> Audi</option>
           </select>
         </div>
         <div style={{ flex: 1, minWidth: 150 }}>
           <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MODEL</label>
           <select name="model" defaultValue={model} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 4 }}>
             <option value="">All Models</option>
-            <option value="Model 3">【entity-Tesla¦canonical_name=Tesla】 Model 3</option>
-            <option value="Focus">【entity-Ford¦canonical_name=Ford】 Focus</option>
-            <option value="3 Series">【entity-BMW¦canonical_name=BMW】 3 Series</option>
-            <option value="A3">【entity-Audi¦canonical_name=Audi】 A3</option>
+            <option value="Model 3">Model 3</option>
+            <option value="Focus">Focus</option>
+            <option value="3 Series">3 Series</option>
+            <option value="A3">A3</option>
           </select>
         </div>
         <div style={{ flex: 1, minWidth: 130 }}>
