@@ -5,6 +5,7 @@ import Link from 'next/link'
 
 export default function Home() {
   const [cars, setCars] = useState<any[]>([])
+  const [user, setUser] = useState<any>(null)
   const [showFilters, setShowFilters] = useState(false)
   const [brand, setBrand] = useState('')
   const [model, setModel] = useState('')
@@ -39,9 +40,31 @@ export default function Home() {
     async function load() {
       const { data } = await supabase.from('listings').select('*').order('created_at', { ascending: false })
       setCars(data || [])
+      const { data: { session } } = await supabase.auth.getSession()
+      setUser(session?.user || null)
     }
     load()
   }, [])
+
+  async function signOut() {
+    await supabase.auth.signOut()
+    setUser(null)
+    window.location.reload()
+  }
+
+  // First name: from sign-up name if saved, else from email (abc@... -> Abc)
+  const firstName = useMemo(() => {
+    if (!user) return ''
+    const meta = user.user_metadata || {}
+    const full = meta.first_name || meta.full_name || meta.name || ''
+    if (full) return String(full).split(' ')[0]
+    const email = user.email || ''
+    if (email) {
+      const part = email.split('@')[0].split('.')[0].split('_')[0]
+      return part.charAt(0).toUpperCase() + part.slice(1)
+    }
+    return 'Friend'
+  }, [user])
 
   const brands = useMemo(() => {
     const s = new Set(cars.map((c: any) => String(c.title || '').split(' ')[0]).filter(Boolean))
@@ -62,7 +85,6 @@ export default function Home() {
   const filtered = useMemo(() => {
     let list = [...cars]
     if (keyword || trim || bodyType || colour || gearbox || fuel) {
-      const q = (keyword + ' ' + trim + ' ' + bodyType + ' ' + colour + ' ' + gearbox + ' ' + fuel).toLowerCase()
       const must = keyword.toLowerCase().trim().split(/\s+/).filter(Boolean)
       list = list.filter((c: any) => {
         const t = String(c.title || '').toLowerCase()
@@ -112,8 +134,24 @@ export default function Home() {
 
   return (
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
-      <h1 style={{ color: '#15803d', fontSize: 32 }}>CarFriendly — Car Buying, The Friendly Way</h1>
-      <p>No commission. £1/day max £60. Call FREE, Viewing £30.</p>
+      {/* TOP BAR - logo left, Sign In / Welcome right */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
+        <div>
+          <h1 style={{ color: '#15803d', fontSize: 32, margin: 0 }}>CarFriendly — Car Buying, The Friendly Way</h1>
+          <p style={{ margin: '6px 0 0' }}>No commission. £1/day max £60. Call FREE, Viewing £30.</p>
+        </div>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          {user ? (
+            <>
+              <span style={{ background: '#dcfce7', border: '1px solid #86efac', padding: '9px 14px', borderRadius: 20, fontWeight: 'bold', color: '#166534', whiteSpace: 'nowrap' }}>👋 Welcome, {firstName}</span>
+              <button onClick={signOut} style={{ background: 'white', border: '1px solid #ccc', padding: '9px 14px', borderRadius: 8, cursor: 'pointer' }}>Sign Out</button>
+            </>
+          ) : (
+            <Link href="/login" style={{ background: '#15803d', color: 'white', padding: '10px 18px', borderRadius: 8, textDecoration: 'none', fontWeight: 'bold', whiteSpace: 'nowrap' }}>Sign In</Link>
+          )}
+        </div>
+      </div>
+
       <p style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <Link href="/add-car" style={{ background: '#15803d', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none', fontWeight: 'bold' }}>List Your Car Free</Link>
         <Link href="/garage" style={{ background: 'white', border: '1px solid #86efac', padding: '10px 16px', borderRadius: 8, textDecoration: 'none', color: '#111' }}>My Garage</Link>
