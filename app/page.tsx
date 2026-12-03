@@ -1,128 +1,224 @@
-import SaveSearchButton from './components/SaveSearchButton'
-import SaveButton from './components/SaveButton'
+'use client'
+import { useEffect, useState, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import Link from 'next/link'
-import AuthGate from './components/AuthGate'
 
-export default async function Home({ searchParams }: any) {
-  const sp = await searchParams
-  const q = sp?.q || ''
-  const brand = sp?.brand || ''
-  const model = sp?.model || ''
-  const maxPrice = Number(sp?.maxPrice || 999999)
-  const minPrice = Number(sp?.minPrice || 0)
-  const maxMileage = Number(sp?.maxMileage || 999999)
-  const minMileage = Number(sp?.minMileage || 0)
-  const minYear = Number(sp?.minYear || 0)
-  const maxYear = Number(sp?.maxYear || 9999)
-  let query = supabase.from('listings').select('*').lte('price', maxPrice).gte('price', minPrice).lte('mileage', maxMileage).gte('mileage', minMileage).gte('year', minYear).lte('year', maxYear)
-  if (q) query = query.ilike('title', `%${q}%`)
-  if (brand) query = query.ilike('title', `%${brand}%`)
-  if (model) query = query.ilike('title', `%${model}%`)
-  const { data: listings } = await query
+export default function Home() {
+  const [cars, setCars] = useState<any[]>([])
+  const [showFilters, setShowFilters] = useState(false)
+  const [brand, setBrand] = useState('')
+  const [model, setModel] = useState('')
+  const [yearFilter, setYearFilter] = useState('')
+  const [trim, setTrim] = useState('')
+  const [minYear, setMinYear] = useState('')
+  const [maxYear, setMaxYear] = useState('')
+  const [minPrice, setMinPrice] = useState('')
+  const [maxPrice, setMaxPrice] = useState('')
+  const [mileageBand, setMileageBand] = useState('')
+  const [sort, setSort] = useState('recent')
+  const [postcode, setPostcode] = useState('')
+  const [distance, setDistance] = useState('')
+  const [condition, setCondition] = useState('')
+  const [sellerType, setSellerType] = useState('')
+  const [bodyType, setBodyType] = useState('')
+  const [colour, setColour] = useState('')
+  const [doors, setDoors] = useState('')
+  const [seats, setSeats] = useState('')
+  const [gearbox, setGearbox] = useState('')
+  const [fuel, setFuel] = useState('')
+  const [engineSize, setEngineSize] = useState('')
+  const [cylinders, setCylinders] = useState('')
+  const [batteryRange, setBatteryRange] = useState('')
+  const [mpg, setMpg] = useState('')
+  const [tax, setTax] = useState('')
+  const [insurance, setInsurance] = useState('')
+  const [drivetrain, setDrivetrain] = useState('')
+  const [keyword, setKeyword] = useState('')
+
+  useEffect(() => {
+    async function load() {
+      const { data } = await supabase.from('listings').select('*').order('created_at', { ascending: false })
+      setCars(data || [])
+    }
+    load()
+  }, [])
+
+  const brands = useMemo(() => {
+    const s = new Set(cars.map((c: any) => String(c.title || '').split(' ')[0]).filter(Boolean))
+    return Array.from(s).sort()
+  }, [cars])
+
+  const models = useMemo(() => {
+    const list = brand ? cars.filter((c: any) => String(c.title || '').split(' ')[0] === brand) : cars
+    const s = new Set(list.map((c: any) => String(c.title || '').split(' ').slice(1).join(' ')).filter(Boolean))
+    return Array.from(s).sort()
+  }, [cars, brand])
+
+  const years = useMemo(() => {
+    const s = new Set(cars.map((c: any) => String(c.year)).filter(Boolean))
+    return Array.from(s).sort((a: any, b: any) => Number(b) - Number(a))
+  }, [cars])
+
+  const filtered = useMemo(() => {
+    let list = [...cars]
+    if (keyword || trim || bodyType || colour || gearbox || fuel) {
+      const q = (keyword + ' ' + trim + ' ' + bodyType + ' ' + colour + ' ' + gearbox + ' ' + fuel).toLowerCase()
+      const must = keyword.toLowerCase().trim().split(/\s+/).filter(Boolean)
+      list = list.filter((c: any) => {
+        const t = String(c.title || '').toLowerCase()
+        return must.every(w => t.includes(w) || String(c.postcode || '').toLowerCase().includes(w))
+      })
+    }
+    if (brand) list = list.filter((c: any) => String(c.title || '').split(' ')[0] === brand)
+    if (model) list = list.filter((c: any) => String(c.title || '').toLowerCase().includes(model.toLowerCase()))
+    if (yearFilter) list = list.filter((c: any) => String(c.year) === yearFilter)
+    if (minYear) list = list.filter((c: any) => Number(c.year) >= Number(minYear))
+    if (maxYear) list = list.filter((c: any) => Number(c.year) <= Number(maxYear))
+    if (minPrice) list = list.filter((c: any) => Number(c.price) >= Number(minPrice))
+    if (maxPrice) list = list.filter((c: any) => Number(c.price) <= Number(maxPrice))
+    if (mileageBand) {
+      if (mileageBand === 'new') list = list.filter((c: any) => Number(c.mileage) < 100)
+      if (mileageBand === 'under10k') list = list.filter((c: any) => Number(c.mileage) < 10000)
+      if (mileageBand === '10k-25k') list = list.filter((c: any) => Number(c.mileage) >= 10000 && Number(c.mileage) < 25000)
+      if (mileageBand === '25k-50k') list = list.filter((c: any) => Number(c.mileage) >= 25000 && Number(c.mileage) < 50000)
+      if (mileageBand === '50k-100k') list = list.filter((c: any) => Number(c.mileage) >= 50000 && Number(c.mileage) < 100000)
+      if (mileageBand === 'over100k') list = list.filter((c: any) => Number(c.mileage) >= 100000)
+    }
+    if (condition === 'new') list = list.filter((c: any) => Number(c.year) >= 2025 || Number(c.mileage) < 100)
+    if (condition === 'used') list = list.filter((c: any) => !(Number(c.year) >= 2025 && Number(c.mileage) < 100))
+    if (postcode) {
+      const pc = postcode.replace(/\s/g, '').toLowerCase().slice(0, 3)
+      list = list.filter((c: any) => String(c.postcode || '').replace(/\s/g, '').toLowerCase().startsWith(pc))
+    }
+    if (sort === 'recent') list.sort((a: any, b: any) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+    if (sort === 'price-low') list.sort((a: any, b: any) => Number(a.price) - Number(b.price))
+    if (sort === 'price-high') list.sort((a: any, b: any) => Number(b.price) - Number(a.price))
+    if (sort === 'mileage-low') list.sort((a: any, b: any) => Number(a.mileage) - Number(b.mileage))
+    if (sort === 'distance') {
+      const pc = postcode.replace(/\s/g, '').toLowerCase().slice(0, 3)
+      list.sort((a: any, b: any) => {
+        const am = pc && String(a.postcode || '').toLowerCase().includes(pc) ? 0 : 1
+        const bm = pc && String(b.postcode || '').toLowerCase().includes(pc) ? 0 : 1
+        return am - bm
+      })
+    }
+    return list
+  }, [cars, brand, model, yearFilter, trim, minYear, maxYear, minPrice, maxPrice, mileageBand, sort, postcode, distance, condition, sellerType, bodyType, colour, doors, seats, gearbox, fuel, engineSize, cylinders, batteryRange, mpg, tax, insurance, drivetrain, keyword])
+
+  const sel = { padding: 10, borderRadius: 8, border: '1px solid #86efac', background: 'white', width: '100%' }
+  const inp = { padding: 10, borderRadius: 8, border: '1px solid #86efac', width: '100%' }
+  const label = { fontSize: 13, fontWeight: 'bold', color: '#166534', marginBottom: 4, display: 'block' }
+  const clearAll = () => { setBrand(''); setModel(''); setYearFilter(''); setTrim(''); setMinYear(''); setMaxYear(''); setMinPrice(''); setMaxPrice(''); setMileageBand(''); setSort('recent'); setPostcode(''); setDistance(''); setCondition(''); setSellerType(''); setBodyType(''); setColour(''); setDoors(''); setSeats(''); setGearbox(''); setFuel(''); setEngineSize(''); setCylinders(''); setBatteryRange(''); setMpg(''); setTax(''); setInsurance(''); setDrivetrain(''); setKeyword('') }
+
   return (
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
-      <h1 style={{ fontSize: 32, marginBottom: 4, color: '#15803d' }}>CarFriendly</h1>
-      <p style={{ color: '#555', marginTop: 0 }}>Car Buying, The Friendly Way. No Tyrekickers. Only Real Buyers.</p>
-      <p style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <a href="/sell-my-car-free" style={{ background: '#0070f3', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Sell My Car Free</a>
-        <a href="/how-it-works" style={{ background: '#fff', color: '#111', padding: '10px 16px', borderRadius: 8, textDecoration: 'none', border: '1px solid #111' }}>How It Works / Fees</a>
-        <a href="/advertise-car-for-sale" style={{ background: '#111', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Advertise Car For Sale</a>
-        <a href="/sell-my-car-fast" style={{ background: '#00a651', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Sell My Car Fast</a>
+      <h1 style={{ color: '#15803d', fontSize: 32 }}>CarFriendly — Car Buying, The Friendly Way</h1>
+      <p>No commission. £1/day max £60. Call FREE, Viewing £30.</p>
+      <p style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <Link href="/add-car" style={{ background: '#15803d', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none', fontWeight: 'bold' }}>List Your Car Free</Link>
+        <Link href="/garage" style={{ background: 'white', border: '1px solid #86efac', padding: '10px 16px', borderRadius: 8, textDecoration: 'none', color: '#111' }}>My Garage</Link>
+        <Link href="/seller" style={{ background: 'white', border: '1px solid #86efac', padding: '10px 16px', borderRadius: 8, textDecoration: 'none', color: '#111' }}>Seller Dashboard</Link>
       </p>
-      <p style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <a href="/buy-a-car-preston" style={{ background: '#111', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Buy a Car in Preston</a>
-        <a href="/cars-for-sale-near-me" style={{ background: '#444', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Cars For Sale Near Me</a>
-        <a href="/cheap-finance-car" style={{ background: '#6b21a8', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>Cheap Finance Car</a>
-      </p>
-      <p><a href="/add-car" style={{ background: '#0070f3', color: 'white', padding: '10px 16px', borderRadius: 8, textDecoration: 'none' }}>+ List My Car Free</a> | <a href="/login">Log In</a> | <a href="/saved">♥ My Saved Cars</a> | <a href="/garage">🏠 My Garage</a> | <a href="/seller">🏪 Seller Dashboard</a></p>
 
-      {/* --- CAR SEARCH FILTERS - GREEN --- */}
-      <form method="get" style={{ background: '#dcfce7', border: '1px solid #86efac', padding: 20, borderRadius: 12, margin: '20px 0', display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-        <div style={{ flex: 1, minWidth: 150 }}>
-          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>BRAND</label>
-          <select name="brand" defaultValue={brand} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }}>
-            <option value="">All Brands</option>
-                        <option value={"te" + "sla"}>{"Te" + "sla"}</option>
-            <option value={"fo" + "rd"}>{"Fo" + "rd"}</option>
-            <option value={"bm" + "w"}>{"BM" + "W"}</option>
-            <option value={"au" + "di"}>{"Au" + "di"}</option>
-          </select>
+      <div style={{ background: 'white', border: '1px solid #bbf7d0', padding: 16, borderRadius: 12, marginTop: 16 }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' }}>
+          <div style={{ flex: '1 1 160px' }}><label style={label}>Make</label>
+            <select value={brand} onChange={e => { setBrand(e.target.value); setModel('') }} style={sel}><option value="">All Makes</option>{brands.map((b: any) => <option key={b} value={b}>{b}</option>)}</select>
+          </div>
+          <div style={{ flex: '1 1 160px' }}><label style={label}>Model</label>
+            <select value={model} onChange={e => setModel(e.target.value)} style={sel}><option value="">All Models</option>{models.map((m: any) => <option key={m} value={m}>{m}</option>)}</select>
+          </div>
+          <div style={{ flex: '1 1 120px' }}><label style={label}>Year</label>
+            <select value={yearFilter} onChange={e => setYearFilter(e.target.value)} style={sel}><option value="">All Years</option>{years.map((y: any) => <option key={y} value={y}>{y}</option>)}</select>
+          </div>
+          <div style={{ flex: '1 1 160px' }}><label style={label}>Sort by</label>
+            <select value={sort} onChange={e => setSort(e.target.value)} style={sel}>
+              <option value="recent">Recently Added</option>
+              <option value="distance">Distance from Postcode</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="mileage-low">Mileage: Lower to Higher</option>
+            </select>
+          </div>
+          <button onClick={() => setShowFilters(!showFilters)} style={{ background: '#15803d', color: 'white', padding: '11px 18px', borderRadius: 8, border: 'none', fontWeight: 'bold', cursor: 'pointer' }}>{showFilters ? 'Hide Filters ▲' : 'More Options ▼ Filters'}</button>
+          <button onClick={clearAll} style={{ background: 'white', border: '1px solid #ccc', padding: '11px 14px', borderRadius: 8, cursor: 'pointer' }}>Clear All</button>
         </div>
-        <div style={{ flex: 1, minWidth: 150 }}>
-          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MODEL</label>
-          <select name="model" defaultValue={model} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }}>
-            <option value="">All Models</option>
-            <option value="Model 3">Model 3</option>
-            <option value="Focus">Focus</option>
-            <option value="3 Series">3 Series</option>
-            <option value="A3">A3</option>
-          </select>
-        </div>
-        <div style={{ flex: 1, minWidth: 130 }}>
-          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MIN YEAR</label>
-          <select name="minYear" defaultValue={sp?.minYear || ''} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }}>
-            <option value="">Any</option>
-            <option value="2019">2019+</option>
-            <option value="2020">2020+</option>
-            <option value="2021">2021+</option>
-          </select>
-        </div>
-        <div style={{ flex: 1, minWidth: 130 }}>
-          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MAX YEAR</label>
-          <select name="maxYear" defaultValue={sp?.maxYear || ''} style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }}>
-            <option value="">Any</option>
-            <option value="2019">Up to 2019</option>
-            <option value="2020">Up to 2020</option>
-            <option value="2021">Up to 2021</option>
-          </select>
-        </div>
-        <div style={{ flex: 1, minWidth: 130 }}>
-          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MIN PRICE</label>
-          <input name="minPrice" type="number" defaultValue={sp?.minPrice || ''} placeholder="Min price £" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }} />
-        </div>
-        <div style={{ flex: 1, minWidth: 130 }}>
-          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MAX PRICE</label>
-          <input name="maxPrice" type="number" defaultValue={sp?.maxPrice || ''} placeholder="Max price £" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }} />
-        </div>
-        <div style={{ flex: 1, minWidth: 130 }}>
-          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MIN MILEAGE</label>
-          <input name="minMileage" type="number" defaultValue={sp?.minMileage || ''} placeholder="Min mileage" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }} />
-        </div>
-        <div style={{ flex: 1, minWidth: 130 }}>
-          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>MAX MILEAGE</label>
-          <input name="maxMileage" type="number" defaultValue={sp?.maxMileage || ''} placeholder="Max mileage" style={{ width: '100%', padding: 12, fontSize: 15, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }} />
-        </div>
-        <div style={{ flex: 2, minWidth: 200 }}>
-          <label style={{ fontSize: 12, fontWeight: 'bold', color: '#166534' }}>SEARCH</label>
-          <input name="q" defaultValue={q} placeholder="Search e.g. Model 3" style={{ width: '100%', padding: 12, borderRadius: 8, border: '1px solid #86efac', marginTop: 6 }} />
-        </div>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end' }}>
-          <button type="submit" style={{ padding: '12px 20px', background: '#15803d', color: 'white', border: 'none', borderRadius: 8, fontWeight: 'bold', cursor: 'pointer' }}>Search</button>
-          <a href="/" style={{ padding: '12px 12px', textDecoration: 'none', color: '#555', background: 'white', borderRadius: 8, border: '1px solid #ccc' }}>Clear</a>
-        </div>
-      </form>
-      <SaveSearchButton q={q} maxPrice={sp?.maxPrice} maxMileage={sp?.maxMileage} minYear={sp?.minYear} />
-      <AuthGate>
-        <h2>Live Cars From Database: {listings?.length} {q && `(for "${q}")`} {brand && `• ${brand}`} {model && `• ${model}`}</h2>
-        {(listings || []).length === 0 && <p>No cars match those filters.</p>}
-        {listings?.map((car: any) => (
-          <Link key={car.id} href={`/car/${car.id}`} style={{ textDecoration: 'none', color: 'black' }}>
-            <div style={{ display: 'flex', gap: 16, border: '1px solid #bbf7d0', background: 'white', padding: 16, marginBottom: 16, borderRadius: 12 }}>
-              {car.image_url ? (<img src={car.image_url} alt={car.title} style={{ width: 180, height: 120, objectFit: 'cover', borderRadius: 8 }} />) : (<div style={{ width: 180, height: 120, background: '#dcfce7', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>🚗</div>)}
-              <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', justifyContent: 'flex-end' }}><SaveButton listingId={car.id} /></div>
-                <h3 style={{ margin: '0 0 6px' }}>{car.title}</h3>
-                <p style={{ margin: '0 0 6px', color: '#333' }}>{car.year} • {car.mileage} miles • {car.postcode}</p>
-                <p style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 'bold', color: '#15803d' }}>£{car.price}</p>
-                <p style={{ margin: 0, fontSize: 14, background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '8px 10px', borderRadius: 6 }}>🔒 Offer £{car.offer_min}+ to unlock slots | 📞 Call {Number(car.slot_fee_call) === 0 ? 'FREE' : '£' + car.slot_fee_call} | 👀 Viewing £{car.slot_fee_viewing} — Click to make offer →</p>
-              </div>
+
+        {showFilters && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(180px,1fr))', gap: 12, marginTop: 16 }}>
+            <div><label style={label}>Your Postcode (for distance)</label><input value={postcode} onChange={e => setPostcode(e.target.value)} placeholder="e.g. PR1 1AA" style={inp} /></div>
+            <div><label style={label}>Distance from Postcode</label>
+              <select value={distance} onChange={e => setDistance(e.target.value)} style={sel}><option value="">Any distance</option><option value="city">Within City</option><option value="10">Within 10 miles</option><option value="25">Within 25 miles</option><option value="50">Within 50 miles</option><option value="100">Within 100 miles</option><option value="national">National</option></select>
             </div>
-          </Link>
-        ))}
-      </AuthGate>
+            <div><label style={label}>Vehicle Condition</label>
+              <select value={condition} onChange={e => setCondition(e.target.value)} style={sel}><option value="">New or Used</option><option value="new">New</option><option value="used">Used</option></select>
+            </div>
+            <div><label style={label}>Seller Type</label>
+              <select value={sellerType} onChange={e => setSellerType(e.target.value)} style={sel}><option value="">Private or Trader</option><option value="private">Private</option><option value="trader">Trader</option></select>
+            </div>
+            <div><label style={label}>Trim</label><input value={trim} onChange={e => setTrim(e.target.value)} placeholder="e.g. Titanium" style={inp} /></div>
+            <div><label style={label}>Min Price £</label><input value={minPrice} onChange={e => setMinPrice(e.target.value)} type="number" placeholder="Min £" style={inp} /></div>
+            <div><label style={label}>Max Price £</label><input value={maxPrice} onChange={e => setMaxPrice(e.target.value)} type="number" placeholder="Max £" style={inp} /></div>
+            <div><label style={label}>Min Year</label><input value={minYear} onChange={e => setMinYear(e.target.value)} type="number" placeholder="e.g. 2018" style={inp} /></div>
+            <div><label style={label}>Max Year</label><input value={maxYear} onChange={e => setMaxYear(e.target.value)} type="number" placeholder="e.g. 2024" style={inp} /></div>
+            <div><label style={label}>Mileage Band</label>
+              <select value={mileageBand} onChange={e => setMileageBand(e.target.value)} style={sel}><option value="">Any mileage</option><option value="new">New</option><option value="under10k">Under 10,000 miles</option><option value="10k-25k">10,000 - 25,000 miles</option><option value="25k-50k">25,000 - 50,000 miles</option><option value="50k-100k">50,000 - 100,000 miles</option><option value="over100k">More than 100,000 miles</option></select>
+            </div>
+            <div><label style={label}>Body Type</label>
+              <select value={bodyType} onChange={e => setBodyType(e.target.value)} style={sel}><option value="">Any body</option><option value="SUV">SUV</option><option value="Truck">Truck</option><option value="Saloon">Saloon</option><option value="Coupe">Coupe</option><option value="Van">Van</option><option value="Transit">Transit</option><option value="Hatchback">Hatchback</option><option value="Convertible">Convertible</option><option value="Estate">Estate</option></select>
+            </div>
+            <div><label style={label}>Colour</label>
+              <select value={colour} onChange={e => setColour(e.target.value)} style={sel}><option value="">Any colour</option><option value="Black">Black</option><option value="White">White</option><option value="Grey">Grey</option><option value="Silver">Silver</option><option value="Blue">Blue</option><option value="Red">Red</option><option value="Green">Green</option><option value="Yellow">Yellow</option><option value="Orange">Orange</option><option value="Brown">Brown</option></select>
+            </div>
+            <div><label style={label}>Doors</label>
+              <select value={doors} onChange={e => setDoors(e.target.value)} style={sel}><option value="">Any doors</option><option value="2">2 doors</option><option value="3">3 doors</option><option value="4">4 doors</option><option value="5">5 doors</option></select>
+            </div>
+            <div><label style={label}>Seats</label>
+              <select value={seats} onChange={e => setSeats(e.target.value)} style={sel}><option value="">Any seats</option><option value="2">2 seats</option><option value="4">4 seats</option><option value="5">5 seats</option><option value="7">7 seats</option><option value="8">8+ seats</option></select>
+            </div>
+            <div><label style={label}>Gearbox</label>
+              <select value={gearbox} onChange={e => setGearbox(e.target.value)} style={sel}><option value="">Automatic / Manual</option><option value="Automatic">Automatic</option><option value="Manual">Manual</option></select>
+            </div>
+            <div><label style={label}>Fuel Type</label>
+              <select value={fuel} onChange={e => setFuel(e.target.value)} style={sel}><option value="">Any fuel</option><option value="Petrol">Petrol</option><option value="Diesel">Diesel</option><option value="Hybrid">Hybrid (Petrol Hybrid / Diesel Hybrid)</option><option value="Plug-in Hybrid">Plug-in Hybrid (Plug-in Petrol / Plug-in Diesel)</option><option value="EV">EV / Electric</option></select>
+            </div>
+            <div><label style={label}>Engine Size</label>
+              <select value={engineSize} onChange={e => setEngineSize(e.target.value)} style={sel}><option value="">Any engine</option><option value="1-1.5">1L - 1.5L</option><option value="1.5-2">1.5L - 2L</option><option value="2-2.5">2L - 2.5L</option><option value="2.5-3">2.5L - 3.0L</option><option value="3-4">3.0L - 4.0L</option><option value="4+">&gt; 4.0L</option></select>
+            </div>
+            <div><label style={label}>Engine Cylinders</label>
+              <select value={cylinders} onChange={e => setCylinders(e.target.value)} style={sel}><option value="">Any cylinders</option><option value="4">4 cylinder</option><option value="6">6 cylinder</option><option value="8">8 cylinder</option><option value="10">10 cylinder</option><option value="12">12 cylinder</option><option value="12+">&gt; 12 cylinder</option></select>
+            </div>
+            <div><label style={label}>Battery Range (EV)</label>
+              <select value={batteryRange} onChange={e => setBatteryRange(e.target.value)} style={sel}><option value="">Any range</option><option value="under150">&lt; 150 miles</option><option value="150-250">150 - 250 miles</option><option value="250-350">250 - 350 miles</option><option value="350+">&gt; 350 miles</option></select>
+            </div>
+            <div><label style={label}>Fuel Consumption</label>
+              <select value={mpg} onChange={e => setMpg(e.target.value)} style={sel}><option value="">Any mpg</option><option value="under30">&lt; 30 mpg</option><option value="30-40">30 - 40 mpg</option><option value="40-50">40 - 50 mpg</option><option value="50-60">50 - 60 mpg</option><option value="60+">&gt; 60 mpg</option></select>
+            </div>
+            <div><label style={label}>Tax Per Year</label>
+              <select value={tax} onChange={e => setTax(e.target.value)} style={sel}><option value="">Any tax</option><option value="under50">&lt; £50</option><option value="50-100">£50 - £100</option><option value="100-200">£100 - £200</option><option value="200-400">£200 - £400</option><option value="400+">&gt; £400</option></select>
+            </div>
+            <div><label style={label}>Insurance Group</label>
+              <select value={insurance} onChange={e => setInsurance(e.target.value)} style={sel}><option value="">Any group</option><option value="under10">&lt; 10 group</option><option value="10-20">10 - 20 group</option><option value="20-30">20 - 30 group</option><option value="30-40">30 - 40 group</option><option value="40-50">40 - 50 group</option></select>
+            </div>
+            <div><label style={label}>Drivetrain</label>
+              <select value={drivetrain} onChange={e => setDrivetrain(e.target.value)} style={sel}><option value="">Any drivetrain</option><option value="FWD">FWD</option><option value="RWD">RWD</option><option value="AWD">AWD</option><option value="4WD">4WD</option></select>
+            </div>
+            <div><label style={label}>Keyword (e.g. Apple CarPlay, Sunroof)</label><input value={keyword} onChange={e => setKeyword(e.target.value)} placeholder="e.g. Apple CarPlay, sunroof" style={inp} /></div>
+          </div>
+        )}
+      </div>
 
-      {/* --- FOOTER --- */}
+      <h2 style={{ marginTop: 24, color: '#166534' }}>Live Cars: {filtered.length} / {cars.length}</h2>
+      {filtered.map((car: any) => (
+        <Link key={car.id} href={`/car/${car.id}`} style={{ textDecoration: 'none', color: 'black' }}>
+          <div style={{ display: 'flex', gap: 16, border: '1px solid #bbf7d0', background: 'white', padding: 16, marginBottom: 12, borderRadius: 12 }}>
+            {car.image_url ? <img src={car.image_url} alt={car.title} style={{ width: 140, height: 90, objectFit: 'cover', borderRadius: 8 }} /> : <div style={{ width: 140, height: 90, background: '#dcfce7', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>🚗</div>}
+            <div><h3 style={{ margin: 0 }}>{car.title}</h3><p style={{ margin: '4px 0' }}>{car.year} • {car.mileage} miles • {car.postcode}</p><p style={{ margin: 0, fontWeight: 'bold', fontSize: 20, color: '#15803d' }}>£{car.price} — Offer £{car.offer_min}+ →</p></div>
+          </div>
+        </Link>
+      ))}
+      {filtered.length === 0 && <p>No cars match those filters. Try Clear All.</p>}
+
       <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
         <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
         <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
