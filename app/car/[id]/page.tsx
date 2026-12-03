@@ -10,6 +10,7 @@ export default function CarPage({ params }: any) {
   const [email, setEmail] = useState('')
   const [msg, setMsg] = useState('')
   const [id, setId] = useState('')
+  const [isSaved, setIsSaved] = useState(false)
 
   useEffect(() => {
     async function load() {
@@ -19,9 +20,24 @@ export default function CarPage({ params }: any) {
       setCar(c)
       const { data: s } = await supabase.from('slots').select('*').eq('listing_id', p.id).order('slot_date')
       setSlots(s || [])
+      try {
+        const saved = JSON.parse(localStorage.getItem('saved_car_ids') || '[]')
+        setIsSaved(saved.includes(String(p.id)))
+      } catch {}
     }
     load()
   }, [params])
+
+  function toggleSave() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('saved_car_ids') || '[]')
+      let next = []
+      if (saved.includes(String(id))) next = saved.filter((x: any) => x !== String(id))
+      else next = [...saved, String(id)]
+      localStorage.setItem('saved_car_ids', JSON.stringify(next))
+      setIsSaved(!isSaved)
+    } catch {}
+  }
 
   async function book(slot: any) {
     if (!email) { setMsg('Please type your email first.'); return }
@@ -44,15 +60,57 @@ export default function CarPage({ params }: any) {
 
   if (!car) return <main style={{ padding: 24, fontFamily: 'sans-serif', background: '#f0fdf4', minHeight: '100vh' }}>Loading car...</main>
   const unlocked = offer !== '' && Number(offer) >= Number(car.offer_min)
+  const isEV = String(car.fuel_type || '') === 'EV'
+  const isEngine = car.fuel_type && !isEV
+  const row = (label: string, value: any) => {
+    if (!value) return null
+    return <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid #f0fdf4' }}><span style={{ color: '#555' }}>{label}</span><b style={{ textAlign: 'right' }}>{value}</b></div>
+  }
 
   return (
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
       <div style={{ maxWidth: 700, margin: '0 auto' }}>
-        <p><Link href="/">Back to cars</Link> | <Link href="/bookings">My Bookings</Link></p>
-        <h1 style={{ color: '#15803d' }}>{car.title}</h1>
-        {car.image_url && <img src={car.image_url} alt={car.title} style={{ width: '100%', maxWidth: 600, height: 340, objectFit: 'cover', borderRadius: 12, marginBottom: 16, border: '1px solid #bbf7d0' }} />}
+        <p><Link href="/">Back to cars</Link> | <Link href="/bookings">My Bookings</Link> | <Link href="/saved">Saved Cars</Link></p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <h1 style={{ color: '#15803d', margin: 0, flex: 1 }}>{car.title}</h1>
+          <button onClick={toggleSave} style={{ background: isSaved ? '#15803d' : 'white', color: isSaved ? 'white' : '#111', border: '1px solid #86efac', padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap' }}>{isSaved ? '❤️ Saved' : '♡ Save'}</button>
+        </div>
+        {car.image_url && <img src={car.image_url} alt={car.title} style={{ width: '100%', maxWidth: 600, height: 340, objectFit: 'cover', borderRadius: 12, marginBottom: 16, marginTop: 16, border: '1px solid #bbf7d0' }} />}
+        {!car.image_url && <div style={{ width: '100%', maxWidth: 600, height: 200, background: '#dcfce7', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 60, marginBottom: 16, marginTop: 16 }}>🚗</div>}
         <p>{car.year} - {car.mileage} miles - {car.postcode}</p>
         <p style={{ fontSize: 28, fontWeight: 'bold', color: '#15803d' }}>£{car.price}</p>
+
+        {/* FULL DETAILS - from new Add Car form */}
+        <div style={{ border: '1px solid #bbf7d0', background: 'white', padding: 16, borderRadius: 12, marginBottom: 16 }}>
+          <h3 style={{ marginTop: 0, color: '#166534' }}>Car Details</h3>
+          {row('Number Plate', car.reg)}
+          {row('Condition', car.condition)}
+          {row('Make', car.make || String(car.title || '').split(' ')[0])}
+          {row('Model', car.model || String(car.title || '').split(' ').slice(1).join(' '))}
+          {row('Trim', car.trim)}
+          {row('Year', car.year)}
+          {row('Mileage', car.mileage ? Number(car.mileage).toLocaleString() + ' miles' : null)}
+          {row('Postcode', car.postcode)}
+          {row('Seller Type', car.seller_type)}
+          {row('Asking Price', car.price ? '£' + Number(car.price).toLocaleString() : null)}
+          {row('Lowest Offer Seller Will Consider', car.offer_min ? '£' + Number(car.offer_min).toLocaleString() : null)}
+          {row('Body Type', car.body_type)}
+          {row('Colour', car.colour)}
+          {row('Doors', car.doors ? car.doors + ' doors' : null)}
+          {row('Seats', car.seats ? car.seats + ' seats' : null)}
+          {row('Gearbox', car.gearbox)}
+          {row('Fuel Type', car.fuel_type)}
+          {isEngine && row('Engine Size', car.engine_size)}
+          {isEngine && row('Engine Cylinders', car.engine_cylinders ? car.engine_cylinders + ' cylinder' : null)}
+          {isEV && row('Battery Range', car.battery_range)}
+          {isEngine && row('Fuel Consumption', car.fuel_consumption)}
+          {row('Tax Per Year', car.tax_per_year)}
+          {row('Insurance Group', car.insurance_group)}
+          {row('Drivetrain', car.drivetrain)}
+          {(car.details || car.description) && <div style={{ marginTop: 12, background: '#f0fdf4', padding: 12, borderRadius: 8 }}><b>Details</b><p style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{car.details || car.description}</p></div>}
+          {!car.reg && !car.body_type && !car.colour && !car.details && <p style={{ color: '#777', marginBottom: 0 }}>This is an older listing — seller hasn’t added full details yet. Ask them on your Call / Viewing.</p>}
+        </div>
+
         <div style={{ border: '1px solid #bbf7d0', background: 'white', padding: 16, borderRadius: 12, marginBottom: 16 }}>
           <h3 style={{ marginTop: 0, color: '#166534' }}>Make a Pre-Qualifying Offer</h3>
           <p>Seller will only unlock slots if your offer is <b>£{car.offer_min}</b> or more.</p>
