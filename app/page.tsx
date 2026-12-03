@@ -6,6 +6,7 @@ import Link from 'next/link'
 export default function Home() {
   const [cars, setCars] = useState<any[]>([])
   const [user, setUser] = useState<any>(null)
+  const [savedIds, setSavedIds] = useState<string[]>([])
   const [showFilters, setShowFilters] = useState(false)
   const [brand, setBrand] = useState('')
   const [model, setModel] = useState('')
@@ -42,6 +43,11 @@ export default function Home() {
       setCars(data || [])
       const { data: { session } } = await supabase.auth.getSession()
       setUser(session?.user || null)
+      // Saved cars - stored on this browser, works even without a new database table
+      try {
+        const saved = JSON.parse(localStorage.getItem('saved_car_ids') || '[]')
+        setSavedIds(Array.isArray(saved) ? saved : [])
+      } catch { setSavedIds([]) }
     }
     load()
   }, [])
@@ -52,7 +58,16 @@ export default function Home() {
     window.location.reload()
   }
 
-  // First name: from sign-up name if saved, else from email (abc@... -> Abc)
+  function toggleSave(e: any, carId: string) {
+    e.preventDefault()
+    e.stopPropagation()
+    let next: string[]
+    if (savedIds.includes(carId)) next = savedIds.filter(id => id !== carId)
+    else next = [...savedIds, carId]
+    setSavedIds(next)
+    localStorage.setItem('saved_car_ids', JSON.stringify(next))
+  }
+
   const firstName = useMemo(() => {
     if (!user) return ''
     const meta = user.user_metadata || {}
@@ -134,21 +149,25 @@ export default function Home() {
 
   return (
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
-      {/* TOP BAR - logo left, Sign In / Welcome right */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
+      {/* TOP BAR - logo left, Sign In / Welcome + Saved Cars right */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
         <div>
           <h1 style={{ color: '#15803d', fontSize: 32, margin: 0 }}>CarFriendly — Car Buying, The Friendly Way</h1>
           <p style={{ margin: '6px 0 0' }}>No commission. £1/day max £60. Call FREE, Viewing £30.</p>
         </div>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          {user ? (
-            <>
-              <span style={{ background: '#dcfce7', border: '1px solid #86efac', padding: '9px 14px', borderRadius: 20, fontWeight: 'bold', color: '#166534', whiteSpace: 'nowrap' }}>👋 Welcome, {firstName}</span>
-              <button onClick={signOut} style={{ background: 'white', border: '1px solid #ccc', padding: '9px 14px', borderRadius: 8, cursor: 'pointer' }}>Sign Out</button>
-            </>
-          ) : (
-            <Link href="/login" style={{ background: '#15803d', color: 'white', padding: '10px 18px', borderRadius: 8, textDecoration: 'none', fontWeight: 'bold', whiteSpace: 'nowrap' }}>Sign In</Link>
-          )}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            {user ? (
+              <>
+                <span style={{ background: '#dcfce7', border: '1px solid #86efac', padding: '9px 14px', borderRadius: 20, fontWeight: 'bold', color: '#166534', whiteSpace: 'nowrap' }}>👋 Welcome, {firstName}</span>
+                <button onClick={signOut} style={{ background: 'white', border: '1px solid #ccc', padding: '9px 14px', borderRadius: 8, cursor: 'pointer' }}>Sign Out</button>
+              </>
+            ) : (
+              <Link href="/login" style={{ background: '#15803d', color: 'white', padding: '10px 18px', borderRadius: 8, textDecoration: 'none', fontWeight: 'bold', whiteSpace: 'nowrap' }}>Sign In</Link>
+            )}
+          </div>
+          {/* Saved Cars - underneath Welcome */}
+          <Link href="/saved" style={{ background: 'white', border: '1px solid #86efac', padding: '9px 14px', borderRadius: 8, textDecoration: 'none', color: '#111', fontWeight: 'bold', whiteSpace: 'nowrap' }}>❤️ Saved Cars ({savedIds.length})</Link>
         </div>
       </div>
 
@@ -247,14 +266,21 @@ export default function Home() {
       </div>
 
       <h2 style={{ marginTop: 24, color: '#166534' }}>Live Cars: {filtered.length} / {cars.length}</h2>
-      {filtered.map((car: any) => (
-        <Link key={car.id} href={`/car/${car.id}`} style={{ textDecoration: 'none', color: 'black' }}>
-          <div style={{ display: 'flex', gap: 16, border: '1px solid #bbf7d0', background: 'white', padding: 16, marginBottom: 12, borderRadius: 12 }}>
-            {car.image_url ? <img src={car.image_url} alt={car.title} style={{ width: 140, height: 90, objectFit: 'cover', borderRadius: 8 }} /> : <div style={{ width: 140, height: 90, background: '#dcfce7', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>🚗</div>}
-            <div><h3 style={{ margin: 0 }}>{car.title}</h3><p style={{ margin: '4px 0' }}>{car.year} • {car.mileage} miles • {car.postcode}</p><p style={{ margin: 0, fontWeight: 'bold', fontSize: 20, color: '#15803d' }}>£{car.price} — Offer £{car.offer_min}+ →</p></div>
+      {filtered.map((car: any) => {
+        const isSaved = savedIds.includes(String(car.id))
+        return (
+          <div key={car.id} style={{ display: 'flex', gap: 16, border: '1px solid #bbf7d0', background: 'white', padding: 16, marginBottom: 12, borderRadius: 12, alignItems: 'center' }}>
+            <Link href={`/car/${car.id}`} style={{ textDecoration: 'none', color: 'black', display: 'flex', gap: 16, flex: 1, alignItems: 'center' }}>
+              {car.image_url ? <img src={car.image_url} alt={car.title} style={{ width: 140, height: 90, objectFit: 'cover', borderRadius: 8 }} /> : <div style={{ width: 140, height: 90, background: '#dcfce7', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>🚗</div>}
+              <div><h3 style={{ margin: 0 }}>{car.title}</h3><p style={{ margin: '4px 0' }}>{car.year} • {car.mileage} miles • {car.postcode}</p><p style={{ margin: 0, fontWeight: 'bold', fontSize: 20, color: '#15803d' }}>£{car.price} — Offer £{car.offer_min}+ →</p></div>
+            </Link>
+            {/* Save button - right side of car ad */}
+            <button onClick={(e) => toggleSave(e, String(car.id))} style={{ background: isSaved ? '#15803d' : 'white', color: isSaved ? 'white' : '#111', border: '1px solid #86efac', padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap', flexShrink: 0 }}>
+              {isSaved ? '❤️ Saved' : '♡ Save'}
+            </button>
           </div>
-        </Link>
-      ))}
+        )
+      })}
       {filtered.length === 0 && <p>No cars match those filters. Try Clear All.</p>}
 
       <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
