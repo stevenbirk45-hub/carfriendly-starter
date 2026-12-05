@@ -80,14 +80,22 @@ export default function Home() {
     return 'Friend'
   }, [user])
 
+  // Clean make - trim spaces, so " Audi" and "Audi" match
+  const getMake = (c: any) => String(c.make || String(c.title || '').split(' ')[0] || '').trim()
+  const getModel = (c: any) => String(c.model || String(c.title || '').split(' ').slice(1).join(' ') || '').trim()
+
   const brands = useMemo(() => {
-    const s = new Set(cars.map((c: any) => (c.make || String(c.title || '').split(' ')[0])).filter(Boolean))
+    const s = new Set(cars.map((c: any) => getMake(c)).filter(Boolean))
     return Array.from(s).sort()
   }, [cars])
 
+  // *** FIX: Model only shows models for the chosen Make ***
+  // No Make chosen -> Model list is EMPTY, dropdown disabled
+  // Make = Audi -> Model list = ["A3"] only
   const models = useMemo(() => {
-    const list = brand ? cars.filter((c: any) => (c.make || String(c.title || '').split(' ')[0]) === brand) : cars
-    const s = new Set(list.map((c: any) => (c.model || String(c.title || '').split(' ').slice(1).join(' '))).filter(Boolean))
+    if (!brand) return []
+    const list = cars.filter((c: any) => getMake(c).toLowerCase() === brand.toLowerCase())
+    const s = new Set(list.map((c: any) => getModel(c)).filter(Boolean))
     return Array.from(s).sort()
   }, [cars, brand])
 
@@ -98,9 +106,8 @@ export default function Home() {
 
   const filtered = useMemo(() => {
     let list = [...cars]
-    // REAL columns now - not title search
-    if (brand) list = list.filter((c: any) => (c.make || String(c.title || '').split(' ')[0]) === brand)
-    if (model) list = list.filter((c: any) => String(c.model || c.title || '').toLowerCase().includes(model.toLowerCase()))
+    if (brand) list = list.filter((c: any) => getMake(c).toLowerCase() === brand.toLowerCase())
+    if (model) list = list.filter((c: any) => getModel(c).toLowerCase() === model.toLowerCase())
     if (yearFilter) list = list.filter((c: any) => String(c.year) === yearFilter)
     if (trim) list = list.filter((c: any) => String(c.trim || '').toLowerCase().includes(trim.toLowerCase()))
     if (minYear) list = list.filter((c: any) => Number(c.year) >= Number(minYear))
@@ -212,7 +219,10 @@ export default function Home() {
             <select value={brand} onChange={e => { setBrand(e.target.value); setModel('') }} style={sel}><option value="">All Makes</option>{brands.map((b: any) => <option key={b} value={b}>{b}</option>)}</select>
           </div>
           <div style={{ flex: '1 1 160px' }}><label style={label}>Model</label>
-            <select value={model} onChange={e => setModel(e.target.value)} style={sel}><option value="">All Models</option>{models.map((m: any) => <option key={m} value={m}>{m}</option>)}</select>
+            <select value={model} onChange={e => setModel(e.target.value)} style={{ ...sel, background: !brand ? '#f0fdf4' : 'white', color: !brand ? '#777' : '#111' }} disabled={!brand}>
+              <option value="">{!brand ? 'Choose a Make first' : 'All Models for ' + brand}</option>
+              {models.map((m: any) => <option key={m} value={m}>{m}</option>)}
+            </select>
           </div>
           <div style={{ flex: '1 1 120px' }}><label style={label}>Year</label>
             <select value={yearFilter} onChange={e => setYearFilter(e.target.value)} style={sel}><option value="">All Years</option>{years.map((y: any) => <option key={y} value={y}>{y}</option>)}</select>
