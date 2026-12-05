@@ -31,11 +31,11 @@ export default function CarPage({ params }: any) {
   function toggleSave() {
     try {
       const saved = JSON.parse(localStorage.getItem('saved_car_ids') || '[]')
-      let next = []
-      if (saved.includes(String(id))) next = saved.filter((x: any) => x !== String(id))
+      let next: string[] = []
+      if (saved.includes(String(id))) next = saved.filter((x: any) => String(x) !== String(id))
       else next = [...saved, String(id)]
       localStorage.setItem('saved_car_ids', JSON.stringify(next))
-      setIsSaved(!isSaved)
+      setIsSaved(next.includes(String(id)))
     } catch {}
   }
 
@@ -73,7 +73,7 @@ export default function CarPage({ params }: any) {
         <p><Link href="/">Back to cars</Link> | <Link href="/bookings">My Bookings</Link> | <Link href="/saved">Saved Cars</Link></p>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <h1 style={{ color: '#15803d', margin: 0, flex: 1 }}>{car.title}</h1>
-          <button onClick={toggleSave} style={{ background: isSaved ? '#15803d' : 'white', color: isSaved ? 'white' : '#111', border: '1px solid #86efac', padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap' }}>{isSaved ? '❤️ Saved' : '♡ Save'}</button>
+          <button onClick={toggleSave} style={{ background: isSaved ? '#15803d' : 'white', color: isSaved ? 'white' : '#111', border: '1px solid #86efac', padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap' }}>{isSaved ? '❤ Saved' : '♡ Save'}</button>
         </div>
         {car.image_url && <img src={car.image_url} alt={car.title} style={{ width: '100%', maxWidth: 600, height: 340, objectFit: 'cover', borderRadius: 12, marginBottom: 16, marginTop: 16, border: '1px solid #bbf7d0' }} />}
         {!car.image_url && <div style={{ width: '100%', maxWidth: 600, height: 200, background: '#dcfce7', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 60, marginBottom: 16, marginTop: 16 }}>🚗</div>}
