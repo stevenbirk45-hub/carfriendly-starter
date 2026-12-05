@@ -43,7 +43,6 @@ export default function Home() {
       setCars(data || [])
       const { data: { session } } = await supabase.auth.getSession()
       setUser(session?.user || null)
-      // Saved cars - stored on this browser, works even without a new database table
       try {
         const saved = JSON.parse(localStorage.getItem('saved_car_ids') || '[]')
         setSavedIds(Array.isArray(saved) ? saved : [])
@@ -82,13 +81,13 @@ export default function Home() {
   }, [user])
 
   const brands = useMemo(() => {
-    const s = new Set(cars.map((c: any) => String(c.title || '').split(' ')[0]).filter(Boolean))
+    const s = new Set(cars.map((c: any) => (c.make || String(c.title || '').split(' ')[0])).filter(Boolean))
     return Array.from(s).sort()
   }, [cars])
 
   const models = useMemo(() => {
-    const list = brand ? cars.filter((c: any) => String(c.title || '').split(' ')[0] === brand) : cars
-    const s = new Set(list.map((c: any) => String(c.title || '').split(' ').slice(1).join(' ')).filter(Boolean))
+    const list = brand ? cars.filter((c: any) => (c.make || String(c.title || '').split(' ')[0]) === brand) : cars
+    const s = new Set(list.map((c: any) => (c.model || String(c.title || '').split(' ').slice(1).join(' '))).filter(Boolean))
     return Array.from(s).sort()
   }, [cars, brand])
 
@@ -99,16 +98,11 @@ export default function Home() {
 
   const filtered = useMemo(() => {
     let list = [...cars]
-    if (keyword || trim || bodyType || colour || gearbox || fuel) {
-      const must = keyword.toLowerCase().trim().split(/\s+/).filter(Boolean)
-      list = list.filter((c: any) => {
-        const t = String(c.title || '').toLowerCase()
-        return must.every(w => t.includes(w) || String(c.postcode || '').toLowerCase().includes(w))
-      })
-    }
-    if (brand) list = list.filter((c: any) => String(c.title || '').split(' ')[0] === brand)
-    if (model) list = list.filter((c: any) => String(c.title || '').toLowerCase().includes(model.toLowerCase()))
+    // REAL columns now - not title search
+    if (brand) list = list.filter((c: any) => (c.make || String(c.title || '').split(' ')[0]) === brand)
+    if (model) list = list.filter((c: any) => String(c.model || c.title || '').toLowerCase().includes(model.toLowerCase()))
     if (yearFilter) list = list.filter((c: any) => String(c.year) === yearFilter)
+    if (trim) list = list.filter((c: any) => String(c.trim || '').toLowerCase().includes(trim.toLowerCase()))
     if (minYear) list = list.filter((c: any) => Number(c.year) >= Number(minYear))
     if (maxYear) list = list.filter((c: any) => Number(c.year) <= Number(maxYear))
     if (minPrice) list = list.filter((c: any) => Number(c.price) >= Number(minPrice))
@@ -121,8 +115,45 @@ export default function Home() {
       if (mileageBand === '50k-100k') list = list.filter((c: any) => Number(c.mileage) >= 50000 && Number(c.mileage) < 100000)
       if (mileageBand === 'over100k') list = list.filter((c: any) => Number(c.mileage) >= 100000)
     }
-    if (condition === 'new') list = list.filter((c: any) => Number(c.year) >= 2025 || Number(c.mileage) < 100)
-    if (condition === 'used') list = list.filter((c: any) => !(Number(c.year) >= 2025 && Number(c.mileage) < 100))
+    if (condition) list = list.filter((c: any) => String(c.condition || '').toLowerCase() === condition.toLowerCase())
+    if (sellerType) list = list.filter((c: any) => String(c.seller_type || '').toLowerCase() === sellerType.toLowerCase())
+    if (bodyType) list = list.filter((c: any) => String(c.body_type || '').toLowerCase() === bodyType.toLowerCase())
+    if (colour) list = list.filter((c: any) => String(c.colour || '').toLowerCase() === colour.toLowerCase())
+    if (doors) list = list.filter((c: any) => String(c.doors || '').replace(/[^0-9]/g, '') === doors)
+    if (seats) list = list.filter((c: any) => String(c.seats || '').replace(/[^0-9]/g, '') === seats.replace('+', ''))
+    if (gearbox) list = list.filter((c: any) => String(c.gearbox || '').toLowerCase() === gearbox.toLowerCase())
+    if (fuel) {
+      if (fuel === 'EV') list = list.filter((c: any) => String(c.fuel_type || '').toUpperCase() === 'EV')
+      else if (fuel === 'Hybrid') list = list.filter((c: any) => String(c.fuel_type || '').toLowerCase().includes('hybrid') && !String(c.fuel_type || '').toLowerCase().includes('plug'))
+      else if (fuel === 'Plug-in Hybrid') list = list.filter((c: any) => String(c.fuel_type || '').toLowerCase().includes('plug'))
+      else list = list.filter((c: any) => String(c.fuel_type || '').toLowerCase() === fuel.toLowerCase())
+    }
+    if (engineSize) list = list.filter((c: any) => String(c.engine_size || '') === engineSize)
+    if (cylinders) list = list.filter((c: any) => String(c.engine_cylinders || '') === cylinders || String(c.engine_cylinders || '') === cylinders + ' cylinder')
+    if (batteryRange) {
+      const map: any = { 'under150': '<150 miles', '150-250': '150 - 250 miles', '250-350': '250 - 350 miles', '350+': '>350 miles' }
+      list = list.filter((c: any) => String(c.battery_range || '') === map[batteryRange])
+    }
+    if (mpg) {
+      const map: any = { 'under30': '<30 mpg', '30-40': '30 - 40 mpg', '40-50': '40 - 50 mpg', '50-60': '50 - 60 mpg', '60+': '>60 mpg' }
+      list = list.filter((c: any) => String(c.fuel_consumption || '') === map[mpg])
+    }
+    if (tax) {
+      const map: any = { 'under50': '<£50', '50-100': '£50 - £100', '100-200': '£100 - £200', '200-400': '£200 - £400', '400+': '>£400' }
+      list = list.filter((c: any) => String(c.tax_per_year || '') === map[tax])
+    }
+    if (insurance) {
+      const map: any = { 'under10': '<10', '10-20': '10 - 20', '20-30': '20 - 30', '30-40': '30 - 40', '40-50': '40 - 50' }
+      list = list.filter((c: any) => String(c.insurance_group || '') === map[insurance])
+    }
+    if (drivetrain) list = list.filter((c: any) => String(c.drivetrain || '').toUpperCase() === drivetrain.toUpperCase())
+    if (keyword) {
+      const words = keyword.toLowerCase().trim().split(/\s+/).filter(Boolean)
+      list = list.filter((c: any) => {
+        const hay = [c.title, c.make, c.model, c.trim, c.details, c.description, c.body_type, c.colour, c.fuel_type, c.gearbox].join(' ').toLowerCase()
+        return words.every(w => hay.includes(w))
+      })
+    }
     if (postcode) {
       const pc = postcode.replace(/\s/g, '').toLowerCase().slice(0, 3)
       list = list.filter((c: any) => String(c.postcode || '').replace(/\s/g, '').toLowerCase().startsWith(pc))
@@ -149,7 +180,6 @@ export default function Home() {
 
   return (
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
-      {/* TOP BAR - logo left, Sign In / Welcome + Saved Cars right */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
         <div>
           <h1 style={{ color: '#15803d', fontSize: 32, margin: 0 }}>CarFriendly — Car Buying, The Friendly Way</h1>
@@ -166,7 +196,6 @@ export default function Home() {
               <Link href="/login" style={{ background: '#15803d', color: 'white', padding: '10px 18px', borderRadius: 8, textDecoration: 'none', fontWeight: 'bold', whiteSpace: 'nowrap' }}>Sign In</Link>
             )}
           </div>
-          {/* Saved Cars - underneath Welcome */}
           <Link href="/saved" style={{ background: 'white', border: '1px solid #86efac', padding: '9px 14px', borderRadius: 8, textDecoration: 'none', color: '#111', fontWeight: 'bold', whiteSpace: 'nowrap' }}>❤️ Saved Cars ({savedIds.length})</Link>
         </div>
       </div>
@@ -208,10 +237,10 @@ export default function Home() {
               <select value={distance} onChange={e => setDistance(e.target.value)} style={sel}><option value="">Any distance</option><option value="city">Within City</option><option value="10">Within 10 miles</option><option value="25">Within 25 miles</option><option value="50">Within 50 miles</option><option value="100">Within 100 miles</option><option value="national">National</option></select>
             </div>
             <div><label style={label}>Vehicle Condition</label>
-              <select value={condition} onChange={e => setCondition(e.target.value)} style={sel}><option value="">New or Used</option><option value="new">New</option><option value="used">Used</option></select>
+              <select value={condition} onChange={e => setCondition(e.target.value)} style={sel}><option value="">New or Used</option><option value="New">New</option><option value="Used">Used</option></select>
             </div>
             <div><label style={label}>Seller Type</label>
-              <select value={sellerType} onChange={e => setSellerType(e.target.value)} style={sel}><option value="">Private or Trader</option><option value="private">Private</option><option value="trader">Trader</option></select>
+              <select value={sellerType} onChange={e => setSellerType(e.target.value)} style={sel}><option value="">Private or Trader</option><option value="Private">Private</option><option value="Trader">Trader</option></select>
             </div>
             <div><label style={label}>Trim</label><input value={trim} onChange={e => setTrim(e.target.value)} placeholder="e.g. Titanium" style={inp} /></div>
             <div><label style={label}>Min Price £</label><input value={minPrice} onChange={e => setMinPrice(e.target.value)} type="number" placeholder="Min £" style={inp} /></div>
@@ -240,10 +269,10 @@ export default function Home() {
               <select value={fuel} onChange={e => setFuel(e.target.value)} style={sel}><option value="">Any fuel</option><option value="Petrol">Petrol</option><option value="Diesel">Diesel</option><option value="Hybrid">Hybrid (Petrol Hybrid / Diesel Hybrid)</option><option value="Plug-in Hybrid">Plug-in Hybrid (Plug-in Petrol / Plug-in Diesel)</option><option value="EV">EV / Electric</option></select>
             </div>
             <div><label style={label}>Engine Size</label>
-              <select value={engineSize} onChange={e => setEngineSize(e.target.value)} style={sel}><option value="">Any engine</option><option value="1-1.5">1L - 1.5L</option><option value="1.5-2">1.5L - 2L</option><option value="2-2.5">2L - 2.5L</option><option value="2.5-3">2.5L - 3.0L</option><option value="3-4">3.0L - 4.0L</option><option value="4+">&gt; 4.0L</option></select>
+              <select value={engineSize} onChange={e => setEngineSize(e.target.value)} style={sel}><option value="">Any engine</option><option value="1L-1.5L">1L - 1.5L</option><option value="1.5L-2L">1.5L - 2L</option><option value="2L-2.5L">2L - 2.5L</option><option value="2.5L-3.0L">2.5L - 3.0L</option><option value="3.0L-4.0L">3.0L - 4.0L</option><option value=">4.0L">&gt; 4.0L</option></select>
             </div>
             <div><label style={label}>Engine Cylinders</label>
-              <select value={cylinders} onChange={e => setCylinders(e.target.value)} style={sel}><option value="">Any cylinders</option><option value="4">4 cylinder</option><option value="6">6 cylinder</option><option value="8">8 cylinder</option><option value="10">10 cylinder</option><option value="12">12 cylinder</option><option value="12+">&gt; 12 cylinder</option></select>
+              <select value={cylinders} onChange={e => setCylinders(e.target.value)} style={sel}><option value="">Any cylinders</option><option value="4">4 cylinder</option><option value="6">6 cylinder</option><option value="8">8 cylinder</option><option value="10">10 cylinder</option><option value="12">12 cylinder</option><option value=">12">&gt; 12 cylinder</option></select>
             </div>
             <div><label style={label}>Battery Range (EV)</label>
               <select value={batteryRange} onChange={e => setBatteryRange(e.target.value)} style={sel}><option value="">Any range</option><option value="under150">&lt; 150 miles</option><option value="150-250">150 - 250 miles</option><option value="250-350">250 - 350 miles</option><option value="350+">&gt; 350 miles</option></select>
@@ -272,9 +301,8 @@ export default function Home() {
           <div key={car.id} style={{ display: 'flex', gap: 16, border: '1px solid #bbf7d0', background: 'white', padding: 16, marginBottom: 12, borderRadius: 12, alignItems: 'center' }}>
             <Link href={`/car/${car.id}`} style={{ textDecoration: 'none', color: 'black', display: 'flex', gap: 16, flex: 1, alignItems: 'center' }}>
               {car.image_url ? <img src={car.image_url} alt={car.title} style={{ width: 140, height: 90, objectFit: 'cover', borderRadius: 8 }} /> : <div style={{ width: 140, height: 90, background: '#dcfce7', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>🚗</div>}
-              <div><h3 style={{ margin: 0 }}>{car.title}</h3><p style={{ margin: '4px 0' }}>{car.year} • {car.mileage} miles • {car.postcode}</p><p style={{ margin: 0, fontWeight: 'bold', fontSize: 20, color: '#15803d' }}>£{car.price} — Offer £{car.offer_min}+ →</p></div>
+              <div><h3 style={{ margin: 0 }}>{car.title}</h3><p style={{ margin: '4px 0' }}>{car.year} • {car.mileage} miles • {car.postcode}</p><p style={{ margin: 0, fontWeight: 'bold', fontSize: 20, color: '#15803d' }}>£{car.price} — Offer £{car.offer_min}+ →</p>{car.body_type || car.colour || car.fuel_type ? <p style={{ margin: '4px 0 0', fontSize: 13, color: '#555' }}>{[car.body_type, car.colour, car.gearbox, car.fuel_type].filter(Boolean).join(' • ')}</p> : null}</div>
             </Link>
-            {/* Save button - right side of car ad */}
             <button onClick={(e) => toggleSave(e, String(car.id))} style={{ background: isSaved ? '#15803d' : 'white', color: isSaved ? 'white' : '#111', border: '1px solid #86efac', padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap', flexShrink: 0 }}>
               {isSaved ? '❤️ Saved' : '♡ Save'}
             </button>
