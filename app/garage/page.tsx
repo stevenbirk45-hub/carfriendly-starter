@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import Link from 'next/link'
+import Link from '【entity-next¦canonical_name=next】/link'
 
 function daysLeft(dateStr: string) {
   if (!dateStr) return null
@@ -86,7 +86,7 @@ export default function GaragePage() {
 
       <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
         <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
-        <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
+        <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60 for a year.</p>
         <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
           <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>

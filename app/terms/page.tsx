@@ -8,6 +8,10 @@ export default function TermsPage() {
         <h1 style={{ color: '#15803d' }}>Terms & Contact</h1>
         <p style={{ color: '#555' }}>Plain wording. No hidden fees. No commission ever.</p>
 
+        <div style={{ background: '#14532d', color: 'white', padding: '12px 16px', borderRadius: 12, marginBottom: 16, textAlign: 'center' }}>
+          <b>🎄 Christmas & New Year Offer:</b> Pay no £1/day until 15 January 2027. List your car free until then.
+        </div>
+
         <div style={{ background: 'white', border: '1px solid #bbf7d0', padding: 20, borderRadius: 12, marginBottom: 16 }}>
           <h2 style={{ marginTop: 0, color: '#166534' }}>1. What CarFriendly is</h2>
           <p style={{ marginBottom: 0 }}>CarFriendly is a marketplace where sellers list cars and buyers make pre-qualified offers and book a Call or a Viewing. We do not sell cars ourselves and we never own your car.</p>
@@ -19,14 +23,15 @@ export default function TermsPage() {
         </div>
 
         <div style={{ background: 'white', border: '1px solid #bbf7d0', padding: 20, borderRadius: 12, marginBottom: 16 }}>
-          <h2 style={{ marginTop: 0, color: '#166534' }}>3. Listing fee - £1/day, max £60</h2>
+          <h2 style={{ marginTop: 0, color: '#166534' }}>3. Listing fee - £1/day, max £60 for a year</h2>
           <ul style={{ marginBottom: 0 }}>
             <li>Seller pays <b>£1 per day</b> while the advert is live.</li>
-            <li>Max <b>£60</b> - the clock stops at 60 days.</li>
+            <li>Max <b>£60 for a year</b> - the fee caps at £60, even if the car stays live for up to a year.</li>
             <li>Clock <b>stops</b> when you Pause the advert or mark it Sold.</li>
             <li>Clock <b>restarts</b> when you Resume.</li>
             <li>Billed at the end of the listing.</li>
             <li>Listing is free to create. You only pay for days live.</li>
+            <li><b>🎄 Christmas Offer:</b> Pay no £1/day until 15 January 2027.</li>
           </ul>
         </div>
 
@@ -34,13 +39,14 @@ export default function TermsPage() {
           <h2 style={{ marginTop: 0, color: '#166534' }}>4. Calls & Viewings</h2>
           <ul style={{ marginBottom: 0 }}>
             <li><b>Call - FREE.</b> Buyer makes an offer, books a Call slot, talks to the seller.</li>
-            <li><b>Viewing - £30.</b> Buyer makes an offer, books a Viewing slot, meets to see the car.</li>
+            <li><b>Viewing - £30 refundable if you don’t like the car, or FREE if seller made viewing free.</b> Seller decides for each car. Buyer makes an offer, books a Viewing slot, meets to see the car.</li>
             <li>All offers are <b>subject to viewing</b> unless buyer and seller agree otherwise in writing.</li>
           </ul>
         </div>
 
         <div style={{ background: 'white', border: '1px solid #bbf7d0', padding: 20, borderRadius: 12, marginBottom: 16 }}>
           <h2 style={{ marginTop: 0, color: '#166534' }}>5. Viewing slot fee - what happens to the £30</h2>
+          <p style={{ fontSize: 14, color: '#555' }}>Only applies when seller chose to charge £30 for Viewing. If seller made Viewing FREE, no fee rules apply.</p>
           <ul style={{ marginBottom: 0 }}>
             <li><b>If buyer buys the car:</b> the £30 is <b>credited</b> - taken off the price / counted towards the purchase.</li>
             <li><b>If buyer turns up but does not buy:</b> the £30 is <b>refunded</b> to the buyer.</li>
@@ -85,7 +91,7 @@ export default function TermsPage() {
 
         <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
           <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
-          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
+          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60 for a year.</p>
           <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
             <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
             <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>

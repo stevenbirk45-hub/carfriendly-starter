@@ -9,12 +9,17 @@ export default async function Page() {
         <p><Link href="/">← Back to CarFriendly</Link></p>
         <h1 style={{ fontSize: 38, lineHeight: 1.1, color: '#15803d' }}>Buy a Car in Preston — No Tyrekickers. Only Real Sellers.</h1>
         <p style={{ fontSize: 18, color: '#333' }}>Buying in Preston & North West? On CarFriendly every seller has set an Offer Gate and pre-listed Call & Viewing slots. You make a real offer, you book a real slot. No ghosting, no “is this still available?”</p>
+
+        <div style={{ background: '#14532d', color: 'white', padding: '12px 16px', borderRadius: 12, marginBottom: 16, textAlign: 'center' }}>
+          <b>🎄 Christmas & New Year Offer:</b> Sellers pay no £1/day until 15 January 2027.
+        </div>
+
         <div style={{ background: '#dcfce7', border: '1px solid #86efac', padding: 16, borderRadius: 12 }}>
           <h3 style={{ marginTop: 0, color: '#166534' }}>How buying works</h3>
           <ol style={{ fontSize: 16, lineHeight: 1.7, marginBottom: 0 }}>
             <li><b>Find a car below</b> — live cars in Preston & nearby.</li>
             <li><b>Make a pre-qualifying offer</b> — e.g. Focus is £8,950, you need £8,200+ to unlock it.</li>
-            <li><b>Book a slot</b> — Call FREE, Viewing £30. Fee is credited off the price if you buy, refunded if you turn up and don’t buy.</li>
+            <li><b>Book a slot</b> — Call FREE, Viewing £30 refundable if you don’t like the car (or FREE if seller made viewing free). Fee is credited off the price if you buy, refunded if you turn up and don’t buy.</li>
             <li><b>Buy via Partner Bank Escrow</b> — you pay the bank, not the seller. Bank holds it for 24hr cooling-off after delivery, then auto-releases.</li>
           </ol>
         </div>
@@ -35,7 +40,7 @@ export default async function Page() {
 
         <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
           <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
-          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
+          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60 for a year.</p>
           <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
             <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
             <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>

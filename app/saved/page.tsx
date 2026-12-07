@@ -14,7 +14,6 @@ export default function SavedPage() {
       setSavedIds(Array.isArray(saved) ? saved : [])
       if (saved && saved.length > 0) {
         const { data } = await supabase.from('listings').select('*').in('id', saved)
-        // Keep the order you saved them in
         const byId: any = {}
         ;(data || []).forEach((c: any) => { byId[String(c.id)] = c })
         setCars(saved.map((id: string) => byId[String(id)]).filter(Boolean))
@@ -42,8 +41,8 @@ export default function SavedPage() {
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
         <p><Link href="/">← Back to cars</Link></p>
-        <h1 style={{ color: '#15803d' }}>❤️ Saved Cars ({cars.length})</h1>
-        <p>Tap ♡ Save on any car to add it here. Tap ❤️ Saved to remove it.</p>
+        <h1 style={{ color: '#15803d' }}>❤ Saved Cars ({cars.length})</h1>
+        <p>Tap ♡ Save on any car to add it here. Tap ❤ Saved to remove it.</p>
 
         {cars.length === 0 && (
           <div style={{ background: 'white', border: '1px solid #bbf7d0', padding: 24, borderRadius: 12, textAlign: 'center' }}>
@@ -65,13 +64,13 @@ export default function SavedPage() {
                 {car.body_type || car.colour || car.fuel_type ? <p style={{ margin: '4px 0 0', fontSize: 13, color: '#555' }}>{[car.body_type, car.colour, car.gearbox, car.fuel_type].filter(Boolean).join(' • ')}</p> : null}
               </div>
             </Link>
-            <button onClick={() => unsave(String(car.id))} style={{ background: '#15803d', color: 'white', border: '1px solid #86efac', padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap', flexShrink: 0 }}>❤️ Saved — Tap to Remove</button>
+            <button onClick={() => unsave(String(car.id))} style={{ background: '#15803d', color: 'white', border: '1px solid #86efac', padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap', flexShrink: 0 }}>❤ Saved — Tap to Remove</button>
           </div>
         ))}
 
         <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
           <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
-          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
+          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60 for a year.</p>
           <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
             <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
             <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>

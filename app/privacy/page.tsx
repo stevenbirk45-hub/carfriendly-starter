@@ -33,7 +33,7 @@ export default function PrivacyPage() {
             <li>To show your listings to buyers.</li>
             <li>To show your bookings to you and to the seller of that car.</li>
             <li>To reply to your emails and fix problems.</li>
-            <li>To calculate your £1/day listing fee, max £60.</li>
+            <li>To calculate your £1/day listing fee, max £60 for a year.</li>
           </ul>
         </div>
 
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
 
         <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
           <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
-          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
+          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60 for a year.</p>
           <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
             <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
             <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>

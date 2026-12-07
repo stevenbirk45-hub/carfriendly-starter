@@ -124,6 +124,19 @@ export default function Home() {
     if (sort === 'price-low') list.sort((a: any, b: any) => Number(a.price) - Number(b.price))
     if (sort === 'price-high') list.sort((a: any, b: any) => Number(b.price) - Number(a.price))
     if (sort === 'mileage-low') list.sort((a: any, b: any) => Number(a.mileage) - Number(b.mileage))
+    if (sort === 'distance') {
+      const pc = postcode.replace(/\s/g, '').toLowerCase().slice(0, 3)
+      if (pc) {
+        list.sort((a: any, b: any) => {
+          const aMatch = String(a.postcode || '').replace(/\s/g, '').toLowerCase().startsWith(pc) ? 0 : 1
+          const bMatch = String(b.postcode || '').replace(/\s/g, '').toLowerCase().startsWith(pc) ? 0 : 1
+          if (aMatch !== bMatch) return aMatch - bMatch
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+        })
+      } else {
+        list.sort((a: any, b: any) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+      }
+    }
     return list
   }, [cars, brand, model, yearFilter, trim, minYear, maxYear, minPrice, maxPrice, mileageBand, sort, postcode, distance, condition, sellerType, bodyType, colour, doors, seats, gearbox, fuel, engineSize, cylinders, batteryRange, mpg, tax, insurance, drivetrain, keyword])
 
@@ -143,7 +156,7 @@ export default function Home() {
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             {user ? (<><span style={{ background: '#dcfce7', border: '1px solid #86efac', padding: '9px 14px', borderRadius: 20, fontWeight: 'bold', color: '#166534', whiteSpace: 'nowrap' }}>👋 Welcome, {firstName}</span><button onClick={signOut} style={{ background: 'white', border: '1px solid #ccc', padding: '9px 14px', borderRadius: 8, cursor: 'pointer' }}>Sign Out</button></>) : (<Link href="/login" style={{ background: '#15803d', color: 'white', padding: '10px 18px', borderRadius: 8, textDecoration: 'none', fontWeight: 'bold', whiteSpace: 'nowrap' }}>Sign In</Link>)}
           </div>
-          <Link href="/saved" style={{ background: 'white', border: '1px solid #86efac', padding: '9px 14px', borderRadius: 8, textDecoration: 'none', color: '#111', fontWeight: 'bold', whiteSpace: 'nowrap' }}>❤️ Saved Cars ({savedIds.length})</Link>
+          <Link href="/saved" style={{ background: 'white', border: '1px solid #86efac', padding: '9px 14px', borderRadius: 8, textDecoration: 'none', color: '#111', fontWeight: 'bold', whiteSpace: 'nowrap' }}>❤ Saved Cars ({savedIds.length})</Link>
         </div>
       </div>
 
@@ -199,13 +212,14 @@ export default function Home() {
       <h2 style={{ marginTop: 24, color: '#166534' }}>Live Cars: {filtered.length} / {cars.length}</h2>
       {filtered.map((car: any) => {
         const isSaved = savedIds.includes(String(car.id))
+        const viewingFree = car.viewing_fee_required === false
         return (
           <div key={car.id} style={{ display: 'flex', gap: 16, border: '1px solid #bbf7d0', background: 'white', padding: 16, marginBottom: 12, borderRadius: 12, alignItems: 'center' }}>
             <Link href={`/car/${car.id}`} style={{ textDecoration: 'none', color: 'black', display: 'flex', gap: 16, flex: 1, alignItems: 'center' }}>
               {car.image_url ? <img src={car.image_url} alt={car.title} style={{ width: 140, height: 90, objectFit: 'cover', borderRadius: 8 }} /> : <div style={{ width: 140, height: 90, background: '#dcfce7', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>🚗</div>}
-              <div><h3 style={{ margin: 0 }}>{car.title}</h3><p style={{ margin: '4px 0' }}>{car.year} • {car.mileage} miles • {car.postcode}</p><p style={{ margin: 0, fontWeight: 'bold', fontSize: 20, color: '#15803d' }}>£{car.price} — Offer £{car.offer_min}+ →</p>{car.body_type || car.colour || car.fuel_type ? <p style={{ margin: '4px 0 0', fontSize: 13, color: '#555' }}>{[car.body_type, car.colour, car.gearbox, car.fuel_type].filter(Boolean).join(' • ')}</p> : null}</div>
+              <div><h3 style={{ margin: 0 }}>{car.title}</h3><p style={{ margin: '4px 0' }}>{car.year} • {car.mileage} miles • {car.postcode}</p><p style={{ margin: 0, fontWeight: 'bold', fontSize: 20, color: '#15803d' }}>£{car.price} — Offer £{car.offer_min}+ →</p>{car.body_type || car.colour || car.fuel_type ? <p style={{ margin: '4px 0 0', fontSize: 13, color: '#555' }}>{[car.body_type, car.colour, car.gearbox, car.fuel_type].filter(Boolean).join(' • ')}</p> : null}<p style={{ margin: '6px 0 0', fontSize: 13, fontWeight: 'bold', color: viewingFree ? '#15803d' : '#166534' }}>{viewingFree ? '👀 Viewing FREE — seller made viewing free' : '👀 Viewing £30 — refundable if you don’t like the car'}</p><p style={{ margin: '2px 0 0', fontSize: 13, color: '#555' }}>📞 Call FREE</p></div>
             </Link>
-            <button onClick={(e) => toggleSave(e, String(car.id))} style={{ background: isSaved ? '#15803d' : 'white', color: isSaved ? 'white' : '#111', border: '1px solid #86efac', padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap', flexShrink: 0 }}>{isSaved ? '❤️ Saved' : '♡ Save'}</button>
+            <button onClick={(e) => toggleSave(e, String(car.id))} style={{ background: isSaved ? '#15803d' : 'white', color: isSaved ? 'white' : '#111', border: '1px solid #86efac', padding: '10px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap', flexShrink: 0 }}>{isSaved ? '❤ Saved' : '♡ Save'}</button>
           </div>
         )
       })}

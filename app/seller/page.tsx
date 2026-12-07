@@ -52,6 +52,9 @@ export default function SellerPage() {
 
   if (loading) return <main style={{ padding: 24, fontFamily: 'sans-serif', background: '#f0fdf4', minHeight: '100vh' }}>Loading your seller dashboard...</main>
 
+  // Christmas Offer: no £1/day until 15 Jan 2027
+  const christmasFree = new Date() < new Date('2027-01-15T00:00:00')
+
   return (
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
       <p><Link href="/">Back to cars</Link> | <Link href="/garage">My Garage</Link></p>
@@ -68,16 +71,16 @@ export default function SellerPage() {
 
       {myCars.map((car: any) => {
         const daysLive = car.created_at ? Math.max(0, Math.floor((new Date().getTime() - new Date(car.created_at).getTime()) / 86400000) + 1) : 1
-        const owed = Math.min(daysLive, 60) * 1
+        const owed = christmasFree ? 0 : Math.min(daysLive, 60) * 1
         const carBookings = bookings.filter((b: any) => b.slot?.listing_id === car.id)
         return (
           <div key={car.id} style={{ border: '1px solid #bbf7d0', background: 'white', padding: 16, borderRadius: 12, marginBottom: 12 }}>
             <h3 style={{ margin: '0 0 6px' }}>{car.title} - £{car.price}</h3>
             <p style={{ margin: '0 0 8px', color: '#555' }}>{car.year} - {car.mileage} miles - {car.postcode} - Offer from £{car.offer_min}</p>
             <p style={{ margin: '0 0 8px', background: '#dcfce7', border: '1px solid #86efac', padding: '8px 12px', borderRadius: 8 }}>
-              Advert live: <b>{daysLive} day(s)</b> - Accrued: <b>£{owed}.00</b> - Max £60 for a year - Billed at end - Pause stops clock
+              Advert live: <b>{daysLive} day(s)</b> - Accrued: <b>£{owed}.00{christmasFree ? ' — 🎄 Christmas Offer, £0 until 15 Jan 2027' : ''}</b> - Max £60 for a year - Billed at end - Pause stops clock
             </p>
-            <p style={{ margin: '0 0 8px' }}>Bookings on this car: <b>{carBookings.length}</b></p>
+            <p style={{ margin: '0 0 8px' }}>Bookings on this car: <b>{carBookings.length}</b> — Viewing on this car: <b>{car.viewing_fee_required === false ? 'FREE — you made viewing free' : '£30 refundable if buyer doesn’t like the car'}</b></p>
             <p style={{ margin: 0, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <span style={{ background: car.status === 'sold' ? '#dcfce7' : car.status === 'paused' ? '#fef3c7' : '#d1fae5', padding: '4px 10px', borderRadius: 20, fontSize: 13, fontWeight: 'bold' }}>
                 {car.status === 'sold' ? 'SOLD - Clock stopped' : car.status === 'paused' ? 'PAUSED - Clock stopped' : 'LIVE'}
@@ -94,12 +97,14 @@ export default function SellerPage() {
       })}
 
       <h2 style={{ marginTop: 32, color: '#166534' }}>All Bookings ({bookings.length})</h2>
-      <p>Call Free - Viewing £30. Credited if they buy. Refunded if they turn up but don’t buy. Kept only on no-show.</p>
+      <p>Call Free - Viewing £30 refundable if buyer doesn’t like the car, or FREE if you made viewing free. Credited if they buy. Refunded if they turn up but don’t buy. Kept only on no-show.</p>
       {bookings.length === 0 && <p>No bookings yet. When a buyer makes a pre-qualified offer and books a slot, they will appear here.</p>}
       {bookings.map((b: any) => {
+        const feeNum = Number(b.fee ?? 0)
+        const isFree = feeNum === 0 || String(b.slot?.type || '').toLowerCase() === 'call'
         return (
           <div key={b.id} style={{ border: '1px solid #bbf7d0', background: 'white', padding: 14, borderRadius: 12, marginBottom: 10 }}>
-            <b>{b.car?.title || 'Car'}</b> - {b.slot?.type || 'Slot'} - {b.slot?.slot_date || ''} {b.slot?.slot_time || ''}
+            <b>{b.car?.title || 'Car'}</b> - {b.slot?.type || 'Slot'} - {b.slot?.slot_date || ''} {b.slot?.slot_time || ''} - Fee: <b>{isFree ? 'FREE' : '£' + feeNum + ' refundable'}</b>
             <p style={{ margin: '6px 0 0', color: '#555' }}>Buyer: {b.buyer_name || b.name || b.buyer_email || '-'} - Offer: £{b.offer_amount || b.offer || '-'} - Status: {b.status || 'Booked'}</p>
           </div>
         )
@@ -107,7 +112,7 @@ export default function SellerPage() {
 
       <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
         <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
-        <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
+        <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60 for a year.</p>
         <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
           <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>

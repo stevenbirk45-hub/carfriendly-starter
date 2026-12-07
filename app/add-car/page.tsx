@@ -57,8 +57,6 @@ export default function AddCar() {
     setSaving(true)
     try {
       let imageUrl = photoPreview || ''
-
-      // Try to upload to storage if bucket exists, otherwise keep preview (data URL)
       if (photoFile) {
         try {
           const fileName = Date.now() + '-' + photoFile.name.replace(/[^a-zA-Z0-9.-]/g, '')
@@ -69,7 +67,6 @@ export default function AddCar() {
           }
         } catch {}
       }
-
       const title = [make, model, trim].filter(Boolean).join(' ').trim()
       const { data, error } = await supabase.from('listings').insert([{
         title,
@@ -103,7 +100,6 @@ export default function AddCar() {
         image_url: imageUrl || null,
         status: 'live'
       }]).select().single()
-
       if (error) { setMsg('Could not save: ' + error.message); setSaving(false); return }
       setMsg('Car listed! Redirecting...')
       window.location.href = '/car/' + data.id
@@ -130,7 +126,6 @@ export default function AddCar() {
         </div>
 
         <form onSubmit={submit}>
-          {/* PHOTO */}
           <div style={box}>
             <h3 style={{ marginTop: 0, color: '#166534' }}>Photo</h3>
             <p style={{ marginTop: 0, color: '#555' }}>Upload from your computer / phone. Preview shows below.</p>
@@ -138,13 +133,12 @@ export default function AddCar() {
             {photoPreview ? <img src={photoPreview} alt="Preview" style={{ width: '100%', maxWidth: 500, height: 280, objectFit: 'cover', borderRadius: 12, border: '1px solid #bbf7d0' }} /> : <div style={{ width: '100%', maxWidth: 500, height: 180, background: '#dcfce7', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 50 }}>🚗</div>}
           </div>
 
-          {/* BASIC */}
           <div style={box}>
             <h3 style={{ marginTop: 0, color: '#166534' }}>Basic Details</h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div><label style={label}>Number Plate</label><input value={reg} onChange={e => setReg(e.target.value)} placeholder="e.g. AB12 CDE" style={inp} /></div>
               <div><label style={label}>Condition</label><select value={condition} onChange={e => setCondition(e.target.value)} style={sel}><option value="Used">Used</option><option value="New">New</option></select></div>
-              <div><label style={label}>Make *</label><input value={make} onChange={e => setMake(e.target.value)} placeholder="e.g. 【entity-Audi¦canonical_name=Audi】" style={inp} /></div>
+              <div><label style={label}>Make *</label><input value={make} onChange={e => setMake(e.target.value)} placeholder="e.g. Audi" style={inp} /></div>
               <div><label style={label}>Model *</label><input value={model} onChange={e => setModel(e.target.value)} placeholder="e.g. A3" style={inp} /></div>
               <div><label style={label}>Trim</label><input value={trim} onChange={e => setTrim(e.target.value)} placeholder="e.g. Sportback / Titanium" style={inp} /></div>
               <div><label style={label}>Year *</label><input value={year} onChange={e => setYear(e.target.value)} type="number" placeholder="e.g. 2019" style={inp} /></div>
@@ -156,7 +150,6 @@ export default function AddCar() {
             </div>
           </div>
 
-          {/* CAR DETAILS */}
           <div style={box}>
             <h3 style={{ marginTop: 0, color: '#166534' }}>Car Details</h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -177,7 +170,6 @@ export default function AddCar() {
             <div style={{ marginTop: 12 }}><label style={label}>Details (e.g. service history, extras, condition)</label><textarea value={details} onChange={e => setDetails(e.target.value)} placeholder="e.g. Full service history, Apple CarPlay, sunroof..." style={{ ...inp, height: 100 }} /></div>
           </div>
 
-          {/* VIEWING FEE - SELLER DECIDES */}
           <div style={box}>
             <h3 style={{ marginTop: 0, color: '#166534' }}>Viewing Fee — You Decide</h3>
             <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
@@ -187,7 +179,6 @@ export default function AddCar() {
             <p style={{ margin: '12px 0 0', color: '#555', fontSize: 13 }}>Tip: charging £30 stops time-wasters. Making it free gets more viewings.</p>
           </div>
 
-          {/* FEES */}
           <div style={{ border: '1px solid #bbf7d0', background: '#f0fdf4', padding: 16, borderRadius: 12, marginBottom: 16 }}>
             <h3 style={{ marginTop: 0, color: '#166534' }}>Fees — No Hidden Fees</h3>
             <p style={{ margin: '6px 0' }}>• Listing: <b>£1/day, max £60 for a year</b>. Clock stops on Pause / Sold.</p>

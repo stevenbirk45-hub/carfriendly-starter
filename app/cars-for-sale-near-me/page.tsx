@@ -9,9 +9,15 @@ export default async function Page() {
         <p><Link href="/">← Back to CarFriendly</Link></p>
         <h1 style={{ fontSize: 38, lineHeight: 1.1, color: '#15803d' }}>Cars For Sale Near Me — Real Cars, Real Sellers, Real Slots</h1>
         <p style={{ fontSize: 18, color: '#333' }}>Tired of adverts where the seller never replies? Every car below has a seller who has already picked when they’ll take Calls and Viewings. You don’t message and hope — you offer and book.</p>
+
+        <div style={{ background: '#14532d', color: 'white', padding: '12px 16px', borderRadius: 12, marginBottom: 16, textAlign: 'center' }}>
+          <b>🎄 Christmas & New Year Offer:</b> Sellers pay no £1/day until 15 January 2027.
+        </div>
+
         <div style={{ background: '#dcfce7', border: '1px solid #86efac', padding: 16, borderRadius: 12 }}>
           <h3 style={{ marginTop: 0, color: '#166534' }}>Why “near me” is better here</h3>
           <p style={{ marginBottom: 0 }}>Filter by postcode / distance in the full site. For now, these are live cars near Preston. Each one shows its postcode, so you know how far it is before you offer.</p>
+          <p style={{ margin: '8px 0 0' }}>Call FREE. Viewing £30 refundable if you don’t like the car — or FREE if seller made viewing free.</p>
         </div>
         <h2 style={{ marginTop: 28, color: '#166534' }}>Live Cars Near You: {listings?.length}</h2>
         {listings?.map((car: any) => (
@@ -26,11 +32,11 @@ export default async function Page() {
             </div>
           </Link>
         ))}
-        <p><Link href="/buy-a-car-preston" style={{ color: '#15803d', fontWeight: 'bold' }}>Buy a car in Preston →</Link></p>
+        <p><Link href="/buy-a-car-in-preston" style={{ color: '#15803d', fontWeight: 'bold' }}>Buy a car in Preston →</Link></p>
 
         <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
           <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
-          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
+          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60 for a year.</p>
           <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
             <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
             <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>
