@@ -144,7 +144,7 @@ export default function AddCar() {
           <div style={box}>
             <h3 style={{ marginTop: 0, color: '#166534' }}>Basic Details</h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <div><label style={label}>Number Plate</label><input value={reg} onChange={e => setReg(e.target.value)} placeholder="e.g. PR1 2AA" style={inp} /></div>
+              <div><label style={label}>Number Plate</label><input value={reg} onChange={e => setReg(e.target.value)} placeholder="e.g. AB12 CDE" style={inp} /></div>
               <div><label style={label}>Condition</label><select value={condition} onChange={e => setCondition(e.target.value)} style={sel}><option value="Used">Used</option><option value="New">New</option></select></div>
               <div><label style={label}>Make *</label><input value={make} onChange={e => setMake(e.target.value)} placeholder="e.g. Audi" style={inp} /></div>
               <div><label style={label}>Model *</label><input value={model} onChange={e => setModel(e.target.value)} placeholder="e.g. A3" style={inp} /></div>
