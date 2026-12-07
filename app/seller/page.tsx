@@ -56,7 +56,7 @@ export default function SellerPage() {
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
       <p><Link href="/">Back to cars</Link> | <Link href="/garage">My Garage</Link></p>
       <h1 style={{ color: '#15803d' }}>Seller Dashboard</h1>
-      <p>Your cars, your bookings, your advert clock. List free, 1/day accrues, billed at the end, max 60 days.</p>
+      <p>Your cars, your bookings, your advert clock. List free, £1/day accrues, billed at the end, max £60 for a year. 🎄 Christmas Offer: Pay no £1/day until 15 January 2027.</p>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
         <Link href="/add-car" style={{ background: '#15803d', color: 'white', padding: '12px 18px', borderRadius: 8, textDecoration: 'none', fontWeight: 'bold' }}>+ List Another Car Free</Link>
@@ -75,7 +75,7 @@ export default function SellerPage() {
             <h3 style={{ margin: '0 0 6px' }}>{car.title} - £{car.price}</h3>
             <p style={{ margin: '0 0 8px', color: '#555' }}>{car.year} - {car.mileage} miles - {car.postcode} - Offer from £{car.offer_min}</p>
             <p style={{ margin: '0 0 8px', background: '#dcfce7', border: '1px solid #86efac', padding: '8px 12px', borderRadius: 8 }}>
-              Advert live: <b>{daysLive} day(s)</b> - Accrued: <b>£{owed}.00</b> - Max 60 days - Billed automatically at end - Pause stops clock
+              Advert live: <b>{daysLive} day(s)</b> - Accrued: <b>£{owed}.00</b> - Max £60 for a year - Billed at end - Pause stops clock
             </p>
             <p style={{ margin: '0 0 8px' }}>Bookings on this car: <b>{carBookings.length}</b></p>
             <p style={{ margin: 0, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
