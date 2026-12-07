@@ -119,14 +119,15 @@ export default function Home() {
     if (insurance) { const map: any = { 'under10': '<10', '10-20': '10 - 20', '20-30': '20 - 30', '30-40': '30 - 40', '40-50': '40 - 50' }; list = list.filter((c: any) => String(c.insurance_group || '') === map[insurance]) }
     if (drivetrain) list = list.filter((c: any) => String(c.drivetrain || '').toUpperCase() === drivetrain.toUpperCase())
     if (keyword) { const words = keyword.toLowerCase().trim().split(/\s+/).filter(Boolean); list = list.filter((c: any) => { const hay = [c.title, c.make, c.model, c.trim, c.details, c.description, c.body_type, c.colour, c.fuel_type, c.gearbox].join(' ').toLowerCase(); return words.every(w => hay.includes(w)) }) }
-    if (postcode) { const pc = postcode.replace(/\s/g, '').toLowerCase().slice(0, 3); list = list.filter((c: any) => String(c.postcode || '').replace(/\s/g, '').toLowerCase().startsWith(pc)) }
+    // FIX: National = show all cars, ignore postcode. Only filter by postcode when NOT National.
+    if (postcode && distance !== 'national') { const pc = postcode.replace(/\s/g, '').toLowerCase().slice(0, 3); list = list.filter((c: any) => String(c.postcode || '').replace(/\s/g, '').toLowerCase().startsWith(pc)) }
     if (sort === 'recent') list.sort((a: any, b: any) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
     if (sort === 'price-low') list.sort((a: any, b: any) => Number(a.price) - Number(b.price))
     if (sort === 'price-high') list.sort((a: any, b: any) => Number(b.price) - Number(a.price))
     if (sort === 'mileage-low') list.sort((a: any, b: any) => Number(a.mileage) - Number(b.mileage))
     if (sort === 'distance') {
       const pc = postcode.replace(/\s/g, '').toLowerCase().slice(0, 3)
-      if (pc) {
+      if (pc && distance !== 'national') {
         list.sort((a: any, b: any) => {
           const aMatch = String(a.postcode || '').replace(/\s/g, '').toLowerCase().startsWith(pc) ? 0 : 1
           const bMatch = String(b.postcode || '').replace(/\s/g, '').toLowerCase().startsWith(pc) ? 0 : 1
