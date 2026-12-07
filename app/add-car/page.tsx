@@ -56,7 +56,6 @@ export default function AddCar() {
     }
     setSaving(true)
     try {
-      const { data: { session } } = await supabase.auth.getSession()
       let imageUrl = photoPreview || ''
 
       // Try to upload to storage if bucket exists, otherwise keep preview (data URL)
@@ -102,7 +101,6 @@ export default function AddCar() {
         description: details || null,
         viewing_fee_required: viewingFeeRequired,
         image_url: imageUrl || null,
-        seller_id: session?.user?.id || null,
         status: 'live'
       }]).select().single()
 
@@ -146,7 +144,7 @@ export default function AddCar() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div><label style={label}>Number Plate</label><input value={reg} onChange={e => setReg(e.target.value)} placeholder="e.g. AB12 CDE" style={inp} /></div>
               <div><label style={label}>Condition</label><select value={condition} onChange={e => setCondition(e.target.value)} style={sel}><option value="Used">Used</option><option value="New">New</option></select></div>
-              <div><label style={label}>Make *</label><input value={make} onChange={e => setMake(e.target.value)} placeholder="e.g. Audi" style={inp} /></div>
+              <div><label style={label}>Make *</label><input value={make} onChange={e => setMake(e.target.value)} placeholder="e.g. 【entity-Audi¦canonical_name=Audi】" style={inp} /></div>
               <div><label style={label}>Model *</label><input value={model} onChange={e => setModel(e.target.value)} placeholder="e.g. A3" style={inp} /></div>
               <div><label style={label}>Trim</label><input value={trim} onChange={e => setTrim(e.target.value)} placeholder="e.g. Sportback / Titanium" style={inp} /></div>
               <div><label style={label}>Year *</label><input value={year} onChange={e => setYear(e.target.value)} type="number" placeholder="e.g. 2019" style={inp} /></div>
