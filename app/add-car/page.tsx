@@ -1,9 +1,10 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import Link from 'next/link'
 
 export default function AddCar() {
+  const [user, setUser] = useState<any>(null)
   const [reg, setReg] = useState('')
   const [condition, setCondition] = useState('Used')
   const [make, setMake] = useState('')
@@ -38,6 +39,15 @@ export default function AddCar() {
   const isEV = fuel === 'EV'
   const isEngine = fuel !== 'EV' && fuel !== ''
 
+  useEffect(() => {
+    async function load() {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) { window.location.href = '/login'; return }
+      setUser(session.user)
+    }
+    load()
+  }, [])
+
   function onPhoto(e: any) {
     const f = e.target.files?.[0]
     if (!f) return
@@ -54,6 +64,7 @@ export default function AddCar() {
       setMsg('Please fill Make, Model, Year, Mileage, Postcode, Asking Price and Lowest Offer.')
       return
     }
+    if (!user) { setMsg('Please sign in first.'); return }
     setSaving(true)
     try {
       let imageUrl = photoPreview || ''
@@ -69,6 +80,7 @@ export default function AddCar() {
       }
       const title = [make, model, trim].filter(Boolean).join(' ').trim()
       const { data, error } = await supabase.from('listings').insert([{
+        seller_id: user.id,
         title,
         reg: reg || null,
         condition,
