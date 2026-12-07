@@ -1,144 +1,219 @@
 'use client'
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
 export default function AddCar() {
-  const router = useRouter()
-  const [fuel, setFuel] = useState('')
-  const [msg, setMsg] = useState('')
-  const [saving, setSaving] = useState(false)
+  const [reg, setReg] = useState('')
+  const [condition, setCondition] = useState('Used')
+  const [make, setMake] = useState('')
+  const [model, setModel] = useState('')
+  const [trim, setTrim] = useState('')
+  const [year, setYear] = useState('')
+  const [mileage, setMileage] = useState('')
+  const [postcode, setPostcode] = useState('')
+  const [sellerType, setSellerType] = useState('Private')
+  const [price, setPrice] = useState('')
+  const [offerMin, setOfferMin] = useState('')
+  const [bodyType, setBodyType] = useState('')
+  const [colour, setColour] = useState('')
+  const [doors, setDoors] = useState('')
+  const [seats, setSeats] = useState('')
+  const [gearbox, setGearbox] = useState('')
+  const [fuel, setFuel] = useState('Petrol')
+  const [engineSize, setEngineSize] = useState('')
+  const [cylinders, setCylinders] = useState('')
+  const [batteryRange, setBatteryRange] = useState('')
+  const [mpg, setMpg] = useState('')
+  const [tax, setTax] = useState('')
+  const [insurance, setInsurance] = useState('')
+  const [drivetrain, setDrivetrain] = useState('')
+  const [details, setDetails] = useState('')
+  const [viewingFeeRequired, setViewingFeeRequired] = useState(true)
   const [photoFile, setPhotoFile] = useState<any>(null)
   const [photoPreview, setPhotoPreview] = useState('')
+  const [msg, setMsg] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  function onPhotoChange(e: any) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setPhotoFile(file)
-    setPhotoPreview(URL.createObjectURL(file))
-  }
-
-  async function addCar(e: any) {
-    e.preventDefault()
-    setSaving(true)
-    setMsg('')
-    const f = new FormData(e.target)
-    const make = String(f.get('make') || '').trim()
-    const model = String(f.get('model') || '').trim()
-    const trim = String(f.get('trim') || '').trim()
-    const title = [make, model, trim].filter(Boolean).join(' ')
-    const fuelType = String(f.get('fuel_type') || '')
-
-    // 1. Upload photo from computer / phone if one was chosen
-    let image_url = String(f.get('image_url') || '').trim() || null
-    if (photoFile) {
-      const fileName = Date.now() + '-' + photoFile.name.replace(/\s/g, '-')
-      const { error: upErr } = await supabase.storage.from('car-photos').upload(fileName, photoFile)
-      if (upErr) { setMsg('Photo upload failed: ' + upErr.message + ' — Did you create the car-photos bucket in Step 1?'); setSaving(false); return }
-      const { data: pub } = supabase.storage.from('car-photos').getPublicUrl(fileName)
-      image_url = pub.publicUrl
-    }
-
-    // 2. Save the car with that photo URL
-    const { error } = await supabase.from('listings').insert([{
-      title,
-      make, model, trim,
-      reg: f.get('reg'),
-      condition: f.get('condition'),
-      year: Number(f.get('year')),
-      mileage: Number(f.get('mileage')),
-      postcode: f.get('postcode'),
-      seller_type: f.get('seller_type'),
-      price: Number(f.get('price')),
-      offer_min: Number(f.get('offer_min')),
-      body_type: f.get('body_type'),
-      colour: f.get('colour'),
-      doors: f.get('doors'),
-      seats: f.get('seats'),
-      gearbox: f.get('gearbox'),
-      fuel_type: fuelType,
-      engine_size: fuelType !== 'EV' ? f.get('engine_size') : null,
-      engine_cylinders: fuelType !== 'EV' ? f.get('engine_cylinders') : null,
-      battery_range: fuelType === 'EV' ? f.get('battery_range') : null,
-      fuel_consumption: fuelType !== 'EV' ? f.get('fuel_consumption') : null,
-      tax_per_year: f.get('tax_per_year'),
-      insurance_group: f.get('insurance_group'),
-      drivetrain: f.get('drivetrain'),
-      details: f.get('details'),
-      description: f.get('details'),
-      image_url,
-      slot_fee_viewing: 30,
-      slot_fee_call: 0,
-    }])
-    if (error) { setMsg('Could not save: ' + error.message); setSaving(false); return }
-    router.push('/')
-  }
-
-  const inp = { padding: 12, fontSize: 16, borderRadius: 8, border: '1px solid #86efac', width: '100%' }
-  const lab = { fontSize: 13, fontWeight: 'bold', color: '#166534', marginBottom: 4, display: 'block' }
   const isEV = fuel === 'EV'
-  const isEngine = fuel !== '' && fuel !== 'EV'
+  const isEngine = fuel !== 'EV' && fuel !== ''
+
+  function onPhoto(e: any) {
+    const f = e.target.files?.[0]
+    if (!f) return
+    setPhotoFile(f)
+    const reader = new FileReader()
+    reader.onload = () => setPhotoPreview(String(reader.result || ''))
+    reader.readAsDataURL(f)
+  }
+
+  async function submit(e: any) {
+    e.preventDefault()
+    setMsg('')
+    if (!make || !model || !year || !mileage || !postcode || !price || !offerMin) {
+      setMsg('Please fill Make, Model, Year, Mileage, Postcode, Asking Price and Lowest Offer.')
+      return
+    }
+    setSaving(true)
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      let imageUrl = photoPreview || ''
+
+      // Try to upload to storage if bucket exists, otherwise keep preview (data URL)
+      if (photoFile) {
+        try {
+          const fileName = Date.now() + '-' + photoFile.name.replace(/[^a-zA-Z0-9.-]/g, '')
+          const { error: upErr } = await supabase.storage.from('car-photos').upload(fileName, photoFile)
+          if (!upErr) {
+            const { data: pub } = supabase.storage.from('car-photos').getPublicUrl(fileName)
+            if (pub?.publicUrl) imageUrl = pub.publicUrl
+          }
+        } catch {}
+      }
+
+      const title = [make, model, trim].filter(Boolean).join(' ').trim()
+      const { data, error } = await supabase.from('listings').insert([{
+        title,
+        reg: reg || null,
+        condition,
+        make,
+        model,
+        trim: trim || null,
+        year: Number(year),
+        mileage: Number(mileage),
+        postcode,
+        seller_type: sellerType,
+        price: Number(price),
+        offer_min: Number(offerMin),
+        body_type: bodyType || null,
+        colour: colour || null,
+        doors: doors || null,
+        seats: seats || null,
+        gearbox: gearbox || null,
+        fuel_type: fuel,
+        engine_size: isEngine ? (engineSize || null) : null,
+        engine_cylinders: isEngine ? (cylinders || null) : null,
+        battery_range: isEV ? (batteryRange || null) : null,
+        fuel_consumption: isEngine ? (mpg || null) : null,
+        tax_per_year: tax || null,
+        insurance_group: insurance || null,
+        drivetrain: drivetrain || null,
+        details: details || null,
+        description: details || null,
+        viewing_fee_required: viewingFeeRequired,
+        image_url: imageUrl || null,
+        seller_id: session?.user?.id || null,
+        status: 'live'
+      }]).select().single()
+
+      if (error) { setMsg('Could not save: ' + error.message); setSaving(false); return }
+      setMsg('Car listed! Redirecting...')
+      window.location.href = '/car/' + data.id
+    } catch (err: any) {
+      setMsg('Could not save: ' + (err?.message || 'Unknown error'))
+      setSaving(false)
+    }
+  }
+
+  const sel = { padding: 10, borderRadius: 8, border: '1px solid #86efac', background: 'white', width: '100%' }
+  const inp = { padding: 10, borderRadius: 8, border: '1px solid #86efac', width: '100%' }
+  const label = { fontSize: 13, fontWeight: 'bold', color: '#166534', marginBottom: 4, display: 'block' }
+  const box = { border: '1px solid #bbf7d0', background: 'white', padding: 16, borderRadius: 12, marginBottom: 16 }
 
   return (
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
-      <div style={{ maxWidth: 700, margin: '0 auto', background: 'white', border: '1px solid #bbf7d0', padding: 24, borderRadius: 12 }}>
-        <h1 style={{ color: '#15803d', marginTop: 0 }}>Add Your Car — Free</h1>
-        <p>Free to list. £1/day accrues, only billed when it sells or ends. Max £60.</p>
-        <form onSubmit={addCar} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div><label style={lab}>Number Plate</label><input name="reg" placeholder="e.g. AB12 CDE" required style={inp} /></div>
-          <div><label style={lab}>Condition</label><select name="condition" required style={inp}><option value="">New / Used</option><option value="New">New</option><option value="Used">Used</option></select></div>
-          <div><label style={lab}>Make</label><input name="make" placeholder="e.g. Ford" required style={inp} /></div>
-          <div><label style={lab}>Model</label><input name="model" placeholder="e.g. Focus" required style={inp} /></div>
-          <div><label style={lab}>Trim</label><input name="trim" placeholder="e.g. Titanium" style={inp} /></div>
-          <div><label style={lab}>Year</label><input name="year" type="number" placeholder="Year e.g. 2021" required style={inp} /></div>
-          <div><label style={lab}>Mileage</label><input name="mileage" type="number" placeholder="Mileage" required style={inp} /></div>
-          <div><label style={lab}>Postcode</label><input name="postcode" placeholder="Postcode e.g. PR1 1AA" required style={inp} /></div>
-          <div><label style={lab}>Seller Type</label><select name="seller_type" required style={inp}><option value="">Private / Trader</option><option value="Private">Private</option><option value="Trader">Trader</option></select></div>
-          <div><label style={lab}>Asking Price £</label><input name="price" type="number" placeholder="Asking price £" required style={inp} /></div>
-          <div><label style={lab}>Lowest Offer You’ll Consider £</label><input name="offer_min" type="number" placeholder="Lowest offer you'll consider £ e.g. 20500" required style={inp} /></div>
-          <div><label style={lab}>Body Type</label><select name="body_type" style={inp}><option value="">Select body type</option><option value="SUV">SUV</option><option value="Truck">Truck</option><option value="Saloon">Saloon</option><option value="Coupe">Coupe</option><option value="Van">Van</option><option value="Transit">Transit</option><option value="Hatchback">Hatchback</option><option value="Convertible">Convertible</option><option value="Estate">Estate</option></select></div>
-          <div><label style={lab}>Colour</label><select name="colour" style={inp}><option value="">Select colour</option><option value="Black">Black</option><option value="White">White</option><option value="Grey">Grey</option><option value="Silver">Silver</option><option value="Blue">Blue</option><option value="Red">Red</option><option value="Green">Green</option><option value="Yellow">Yellow</option><option value="Orange">Orange</option><option value="Brown">Brown</option></select></div>
-          <div><label style={lab}>Doors</label><select name="doors" style={inp}><option value="">Select doors</option><option value="2">2 doors</option><option value="3">3 doors</option><option value="4">4 doors</option><option value="5">5 doors</option></select></div>
-          <div><label style={lab}>Seats</label><select name="seats" style={inp}><option value="">Select seats</option><option value="2">2 seats</option><option value="4">4 seats</option><option value="5">5 seats</option><option value="7">7 seats</option><option value="8+">8+ seats</option></select></div>
-          <div><label style={lab}>Gearbox</label><select name="gearbox" style={inp}><option value="">Automatic / Manual</option><option value="Automatic">Automatic</option><option value="Manual">Manual</option></select></div>
-          <div><label style={lab}>Fuel Type</label><select name="fuel_type" value={fuel} onChange={e => setFuel(e.target.value)} style={inp}><option value="">Select fuel type</option><option value="Petrol">Petrol</option><option value="Diesel">Diesel</option><option value="Hybrid">Hybrid (Petrol Hybrid / Diesel Hybrid)</option><option value="Plug-in Hybrid">Plug-in Hybrid</option><option value="EV">EV / Electric</option></select></div>
-          {isEngine && <div style={{ background: '#dcfce7', padding: 12, borderRadius: 8 }}><label style={lab}>Engine Size (Engine cars only)</label><select name="engine_size" style={inp}><option value="">Select engine size</option><option value="1L-1.5L">1L - 1.5L</option><option value="1.5L-2L">1.5L - 2L</option><option value="2L-2.5L">2L - 2.5L</option><option value="2.5L-3.0L">2.5L - 3.0L</option><option value="3.0L-4.0L">3.0L - 4.0L</option><option value=">4.0L">&gt; 4.0L</option></select></div>}
-          {isEngine && <div style={{ background: '#dcfce7', padding: 12, borderRadius: 8 }}><label style={lab}>Engine Cylinders (Engine cars only)</label><select name="engine_cylinders" style={inp}><option value="">Select cylinders</option><option value="4">4 cylinder</option><option value="6">6 cylinder</option><option value="8">8 cylinder</option><option value="10">10 cylinder</option><option value="12">12 cylinder</option><option value=">12">&gt; 12 cylinder</option></select></div>}
-          {isEV && <div style={{ background: '#dcfce7', padding: 12, borderRadius: 8 }}><label style={lab}>Battery Range (EV cars only)</label><select name="battery_range" style={inp}><option value="">Select battery range</option><option value="<150 miles">&lt; 150 miles</option><option value="150-250 miles">150 - 250 miles</option><option value="250-350 miles">250 - 350 miles</option><option value=">350 miles">&gt; 350 miles</option></select></div>}
-          {isEngine && <div style={{ background: '#dcfce7', padding: 12, borderRadius: 8 }}><label style={lab}>Fuel Consumption (Engine cars only)</label><select name="fuel_consumption" style={inp}><option value="">Select fuel consumption</option><option value="<30 mpg">&lt; 30 mpg</option><option value="30-40 mpg">30 - 40 mpg</option><option value="40-50 mpg">40 - 50 mpg</option><option value="50-60 mpg">50 - 60 mpg</option><option value=">60 mpg">&gt; 60 mpg</option></select></div>}
-          <div><label style={lab}>Tax Per Year</label><select name="tax_per_year" style={inp}><option value="">Select tax per year</option><option value="<£50">&lt; £50</option><option value="£50-£100">£50 - £100</option><option value="£100-£200">£100 - £200</option><option value="£200-£400">£200 - £400</option><option value=">£400">&gt; £400</option></select></div>
-          <div><label style={lab}>Insurance Group</label><select name="insurance_group" style={inp}><option value="">Select insurance group</option><option value="<10">&lt; 10 group</option><option value="10-20">10 - 20 group</option><option value="20-30">20 - 30 group</option><option value="30-40">30 - 40 group</option><option value="40-50">40 - 50 group</option></select></div>
-          <div><label style={lab}>Drivetrain</label><select name="drivetrain" style={inp}><option value="">Select drivetrain</option><option value="FWD">FWD</option><option value="RWD">RWD</option><option value="AWD">AWD</option><option value="4WD">4WD</option></select></div>
+      <div style={{ maxWidth: 700, margin: '0 auto' }}>
+        <p><Link href="/">← Back to cars</Link></p>
+        <h1 style={{ color: '#15803d' }}>List Your Car Free</h1>
+        <p>No commission. £1/day max £60 for a year. Call FREE, Viewing £30 refundable if you don’t like the car.</p>
 
-          {/* PHOTO - Choose from computer / phone */}
-          <div style={{ background: '#dcfce7', padding: 14, borderRadius: 8 }}>
-            <label style={lab}>Photo — Choose from Computer / Phone</label>
-            <input type="file" accept="image/*" onChange={onPhotoChange} style={{ padding: 10, background: 'white', borderRadius: 8, border: '1px solid #86efac', width: '100%' }} />
-            {photoPreview && <img src={photoPreview} alt="Preview" style={{ width: '100%', maxHeight: 240, objectFit: 'cover', borderRadius: 8, marginTop: 10 }} />}
-            <p style={{ fontSize: 12, color: '#555', margin: '8px 0 0' }}>Tap Choose File / Browse → pick a photo from your phone or computer. You’ll see a preview above before you save.</p>
-            <label style={{ ...lab, marginTop: 12 }}>Or paste a Photo URL (optional)</label>
-            <input name="image_url" placeholder="Photo URL - only if you already have a link" style={inp} />
+        <div style={{ background: '#14532d', color: 'white', padding: '12px 16px', borderRadius: 12, marginBottom: 16, textAlign: 'center' }}>
+          <b>🎄 Christmas & New Year Offer:</b> Pay no £1/day until 15 January 2027. List your car free until then.
+        </div>
+
+        <form onSubmit={submit}>
+          {/* PHOTO */}
+          <div style={box}>
+            <h3 style={{ marginTop: 0, color: '#166534' }}>Photo</h3>
+            <p style={{ marginTop: 0, color: '#555' }}>Upload from your computer / phone. Preview shows below.</p>
+            <input type="file" accept="image/*" onChange={onPhoto} style={{ marginBottom: 12 }} />
+            {photoPreview ? <img src={photoPreview} alt="Preview" style={{ width: '100%', maxWidth: 500, height: 280, objectFit: 'cover', borderRadius: 12, border: '1px solid #bbf7d0' }} /> : <div style={{ width: '100%', maxWidth: 500, height: 180, background: '#dcfce7', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 50 }}>🚗</div>}
           </div>
 
-          <div><label style={lab}>Details</label><textarea name="details" placeholder="Details — e.g. Full service history, Apple CarPlay, sunroof, 2 keys, no faults..." rows={4} style={{ ...inp, resize: 'vertical' }} /></div>
-          {msg && <p style={{ fontWeight: 'bold', color: '#b91c1c' }}>{msg}</p>}
-          <button type="submit" disabled={saving} style={{ padding: 14, fontSize: 18, background: '#15803d', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold' }}>{saving ? 'Uploading photo & Saving...' : 'List My Car Free'}</button>
-        </form>
-        <p style={{ marginBottom: 0 }}><Link href="/">← Back to cars</Link></p>
-      </div>
+          {/* BASIC */}
+          <div style={box}>
+            <h3 style={{ marginTop: 0, color: '#166534' }}>Basic Details</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div><label style={label}>Number Plate</label><input value={reg} onChange={e => setReg(e.target.value)} placeholder="e.g. PR1 2AA" style={inp} /></div>
+              <div><label style={label}>Condition</label><select value={condition} onChange={e => setCondition(e.target.value)} style={sel}><option value="Used">Used</option><option value="New">New</option></select></div>
+              <div><label style={label}>Make *</label><input value={make} onChange={e => setMake(e.target.value)} placeholder="e.g. Audi" style={inp} /></div>
+              <div><label style={label}>Model *</label><input value={model} onChange={e => setModel(e.target.value)} placeholder="e.g. A3" style={inp} /></div>
+              <div><label style={label}>Trim</label><input value={trim} onChange={e => setTrim(e.target.value)} placeholder="e.g. Sportback / Titanium" style={inp} /></div>
+              <div><label style={label}>Year *</label><input value={year} onChange={e => setYear(e.target.value)} type="number" placeholder="e.g. 2019" style={inp} /></div>
+              <div><label style={label}>Mileage *</label><input value={mileage} onChange={e => setMileage(e.target.value)} type="number" placeholder="e.g. 28000" style={inp} /></div>
+              <div><label style={label}>Postcode *</label><input value={postcode} onChange={e => setPostcode(e.target.value)} placeholder="e.g. PR1 2AA" style={inp} /></div>
+              <div><label style={label}>Seller Type</label><select value={sellerType} onChange={e => setSellerType(e.target.value)} style={sel}><option value="Private">Private</option><option value="Trader">Trader</option></select></div>
+              <div><label style={label}>Asking Price £ *</label><input value={price} onChange={e => setPrice(e.target.value)} type="number" placeholder="e.g. 11500" style={inp} /></div>
+              <div><label style={label}>Lowest Offer You Will Consider £ *</label><input value={offerMin} onChange={e => setOfferMin(e.target.value)} type="number" placeholder="e.g. 10500" style={inp} /></div>
+            </div>
+          </div>
 
-      <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center', maxWidth: 700, margin: '40px auto 0' }}>
-        <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
-        <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60.</p>
-        <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
-          <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>
-          <Link href="/about" style={{ color: 'white' }}>Why CarFriendly</Link>
-          <Link href="/privacy" style={{ color: 'white' }}>Privacy</Link>
-        </p>
-        <p style={{ margin: '16px 0 0', fontSize: 13, color: '#bbf7d0' }}>Contact: abc@carfriendly.com • © 2026 CarFriendly</p>
-      </footer>
+          {/* CAR DETAILS */}
+          <div style={box}>
+            <h3 style={{ marginTop: 0, color: '#166534' }}>Car Details</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div><label style={label}>Body Type</label><select value={bodyType} onChange={e => setBodyType(e.target.value)} style={sel}><option value="">Choose...</option><option value="SUV">SUV</option><option value="Truck">Truck</option><option value="Saloon">Saloon</option><option value="Coupe">Coupe</option><option value="Van">Van</option><option value="Transit">Transit</option><option value="Hatchback">Hatchback</option><option value="Convertible">Convertible</option><option value="Estate">Estate</option></select></div>
+              <div><label style={label}>Colour</label><select value={colour} onChange={e => setColour(e.target.value)} style={sel}><option value="">Choose...</option><option value="Black">Black</option><option value="White">White</option><option value="Grey">Grey</option><option value="Silver">Silver</option><option value="Blue">Blue</option><option value="Red">Red</option><option value="Green">Green</option><option value="Yellow">Yellow</option><option value="Orange">Orange</option><option value="Brown">Brown</option></select></div>
+              <div><label style={label}>Doors</label><select value={doors} onChange={e => setDoors(e.target.value)} style={sel}><option value="">Choose...</option><option value="2">2 doors</option><option value="3">3 doors</option><option value="4">4 doors</option><option value="5">5 doors</option></select></div>
+              <div><label style={label}>Seats</label><select value={seats} onChange={e => setSeats(e.target.value)} style={sel}><option value="">Choose...</option><option value="2">2 seats</option><option value="4">4 seats</option><option value="5">5 seats</option><option value="7">7 seats</option><option value="8">8+ seats</option></select></div>
+              <div><label style={label}>Gearbox</label><select value={gearbox} onChange={e => setGearbox(e.target.value)} style={sel}><option value="">Choose...</option><option value="Automatic">Automatic</option><option value="Manual">Manual</option></select></div>
+              <div><label style={label}>Fuel Type</label><select value={fuel} onChange={e => setFuel(e.target.value)} style={sel}><option value="Petrol">Petrol</option><option value="Diesel">Diesel</option><option value="Hybrid">Hybrid</option><option value="Plug-in Hybrid">Plug-in Hybrid</option><option value="EV">EV / Electric</option></select></div>
+              {isEngine && <div><label style={label}>Engine Size</label><select value={engineSize} onChange={e => setEngineSize(e.target.value)} style={sel}><option value="">Choose...</option><option value="1L-1.5L">1L - 1.5L</option><option value="1.5L-2L">1.5L - 2L</option><option value="2L-2.5L">2L - 2.5L</option><option value="2.5L-3.0L">2.5L - 3.0L</option><option value="3.0L-4.0L">3.0L - 4.0L</option><option value=">4.0L">&gt; 4.0L</option></select></div>}
+              {isEngine && <div><label style={label}>Engine Cylinders</label><select value={cylinders} onChange={e => setCylinders(e.target.value)} style={sel}><option value="">Choose...</option><option value="4">4 cylinder</option><option value="6">6 cylinder</option><option value="8">8 cylinder</option><option value="10">10 cylinder</option><option value="12">12 cylinder</option><option value=">12">&gt; 12 cylinder</option></select></div>}
+              {isEV && <div><label style={label}>Battery Range (EV only)</label><select value={batteryRange} onChange={e => setBatteryRange(e.target.value)} style={sel}><option value="">Choose...</option><option value="<150 miles">&lt; 150 miles</option><option value="150 - 250 miles">150 - 250 miles</option><option value="250 - 350 miles">250 - 350 miles</option><option value=">350 miles">&gt; 350 miles</option></select></div>}
+              {isEngine && <div><label style={label}>Fuel Consumption</label><select value={mpg} onChange={e => setMpg(e.target.value)} style={sel}><option value="">Choose...</option><option value="<30 mpg">&lt; 30 mpg</option><option value="30 - 40 mpg">30 - 40 mpg</option><option value="40 - 50 mpg">40 - 50 mpg</option><option value="50 - 60 mpg">50 - 60 mpg</option><option value=">60 mpg">&gt; 60 mpg</option></select></div>}
+              <div><label style={label}>Tax Per Year</label><select value={tax} onChange={e => setTax(e.target.value)} style={sel}><option value="">Choose...</option><option value="<£50">&lt; £50</option><option value="£50 - £100">£50 - £100</option><option value="£100 - £200">£100 - £200</option><option value="£200 - £400">£200 - £400</option><option value=">£400">&gt; £400</option></select></div>
+              <div><label style={label}>Insurance Group</label><select value={insurance} onChange={e => setInsurance(e.target.value)} style={sel}><option value="">Choose...</option><option value="<10">&lt; 10</option><option value="10 - 20">10 - 20</option><option value="20 - 30">20 - 30</option><option value="30 - 40">30 - 40</option><option value="40 - 50">40 - 50</option></select></div>
+              <div><label style={label}>Drivetrain</label><select value={drivetrain} onChange={e => setDrivetrain(e.target.value)} style={sel}><option value="">Choose...</option><option value="FWD">FWD</option><option value="RWD">RWD</option><option value="AWD">AWD</option><option value="4WD">4WD</option></select></div>
+            </div>
+            <div style={{ marginTop: 12 }}><label style={label}>Details (e.g. service history, extras, condition)</label><textarea value={details} onChange={e => setDetails(e.target.value)} placeholder="e.g. Full service history, Apple CarPlay, sunroof..." style={{ ...inp, height: 100 }} /></div>
+          </div>
+
+          {/* VIEWING FEE - SELLER DECIDES */}
+          <div style={box}>
+            <h3 style={{ marginTop: 0, color: '#166534' }}>Viewing Fee — You Decide</h3>
+            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer' }}>
+              <input type="checkbox" checked={viewingFeeRequired} onChange={e => setViewingFeeRequired(e.target.checked)} style={{ marginTop: 4, width: 18, height: 18 }} />
+              <span><b>Charge buyer £30 for a Viewing?</b><br />Ticked = buyer pays £30, refundable if they don’t like the car. Unticked = Viewing is FREE, buyer pays nothing to come and see it. Call is always FREE.</span>
+            </label>
+            <p style={{ margin: '12px 0 0', color: '#555', fontSize: 13 }}>Tip: charging £30 stops time-wasters. Making it free gets more viewings.</p>
+          </div>
+
+          {/* FEES */}
+          <div style={{ border: '1px solid #bbf7d0', background: '#f0fdf4', padding: 16, borderRadius: 12, marginBottom: 16 }}>
+            <h3 style={{ marginTop: 0, color: '#166534' }}>Fees — No Hidden Fees</h3>
+            <p style={{ margin: '6px 0' }}>• Listing: <b>£1/day, max £60 for a year</b>. Clock stops on Pause / Sold.</p>
+            <p style={{ margin: '6px 0' }}>• <b>🎄 Christmas Offer:</b> Pay no £1/day until 15 January 2027.</p>
+            <p style={{ margin: '6px 0' }}>• Call: <b>FREE</b>. Viewing: <b>{viewingFeeRequired ? '£30 refundable if buyer doesn’t like the car' : 'FREE — you chose free viewing'}</b>.</p>
+            <p style={{ margin: '6px 0' }}>• Commission: <b>£0 ever</b>.</p>
+          </div>
+
+          {msg && <p style={{ fontWeight: 'bold', color: msg.includes('Could') ? 'red' : '#166534' }}>{msg}</p>}
+          <button type="submit" disabled={saving} style={{ background: saving ? '#ccc' : '#15803d', color: 'white', padding: '14px 22px', borderRadius: 8, border: 'none', fontWeight: 'bold', cursor: 'pointer', width: '100%', fontSize: 16 }}>{saving ? 'Saving...' : 'List My Car →'}</button>
+        </form>
+
+        <footer style={{ marginTop: 40, padding: '24px 16px', background: '#14532d', borderRadius: 12, color: 'white', textAlign: 'center' }}>
+          <p style={{ margin: '0 0 12px', fontWeight: 'bold', fontSize: 18 }}>CarFriendly</p>
+          <p style={{ margin: '0 0 12px', color: '#dcfce7' }}>Car Buying, The Friendly Way. No commission. £1/day max £60 for a year.</p>
+          <p style={{ margin: 0, display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <Link href="/how-it-works" style={{ color: 'white' }}>How It Works / Fees</Link>
+            <Link href="/terms" style={{ color: 'white' }}>Terms & Contact</Link>
+            <Link href="/about" style={{ color: 'white' }}>Why CarFriendly</Link>
+            <Link href="/privacy" style={{ color: 'white' }}>Privacy</Link>
+          </p>
+          <p style={{ margin: '16px 0 0', fontSize: 13, color: '#bbf7d0' }}>Contact: abc@carfriendly.com • © 2026 CarFriendly</p>
+        </footer>
+      </div>
     </main>
   )
 }
