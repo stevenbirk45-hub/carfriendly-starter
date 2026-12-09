@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import Link from '【entity-next¦canonical_name=next】/link'
+import Link from 'next/link'
 
 function daysLeft(dateStr: string) {
   if (!dateStr) return null
