@@ -48,7 +48,7 @@ export default function Page() {
             <Link href="/about" style={{ color: 'white' }}>Why CarFriendly</Link>
             <Link href="/privacy" style={{ color: 'white' }}>Privacy</Link>
           </p>
-          <p style={{ margin: '16px 0 0', fontSize: 13, color: '#bbf7d0' }}>Contact: abc@carfriendly.com • © 2026 CarFriendly</p>
+          <p style={{ margin: '16px 0 0', fontSize: 13, color: '#bbf7d0' }}>Contact: carfriendlycare@gmail.com • © 2026 CarFriendly</p>
         </footer>
       </div>
     </main>

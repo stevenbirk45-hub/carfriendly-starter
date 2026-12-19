@@ -143,7 +143,7 @@ export default function CarPage({ params }: any) {
             <Link href={`/car/${car.id}/buy`} style={{ background: '#15803d', color: 'white', padding: '12px 18px', borderRadius: 8, textDecoration: 'none', display: 'inline-block', fontWeight: 'bold' }}>Buy This Car with Escrow →</Link>
           </div>
           <p style={{ marginTop: 16 }}>Your email (this is how we find your booking):</p>
-          <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="abc@carfriendly.com" style={{ padding: 10, borderRadius: 8, border: '1px solid #86efac', width: '100%', marginBottom: 12 }} />
+          <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="carfriendlycare@gmail.com" style={{ padding: 10, borderRadius: 8, border: '1px solid #86efac', width: '100%', marginBottom: 12 }} />
           {msg && <p style={{ fontWeight: 'bold' }}>{msg}</p>}
           {slots.length === 0 && <p>All slots for this car are booked / none added yet.</p>}
           {slots.map((s: any) => {
@@ -170,7 +170,7 @@ export default function CarPage({ params }: any) {
             <Link href="/about" style={{ color: 'white' }}>Why CarFriendly</Link>
             <Link href="/privacy" style={{ color: 'white' }}>Privacy</Link>
           </p>
-          <p style={{ margin: '16px 0 0', fontSize: 13, color: '#bbf7d0' }}>Contact: abc@carfriendly.com • © 2026 CarFriendly</p>
+          <p style={{ margin: '16px 0 0', fontSize: 13, color: '#bbf7d0' }}>Contact: carfriendlycare@gmail.com • © 2026 CarFriendly</p>
         </footer>
       </div>
     </main>

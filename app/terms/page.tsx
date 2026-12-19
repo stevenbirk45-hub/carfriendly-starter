@@ -79,7 +79,7 @@ export default function TermsPage() {
         <div style={{ background: '#dcfce7', border: '1px solid #86efac', padding: 20, borderRadius: 12, marginBottom: 16 }}>
           <h2 style={{ marginTop: 0, color: '#166534' }}>9. Contact us</h2>
           <p>For any question, problem, refund, or complaint:</p>
-          <p style={{ margin: '0 0 6px' }}><b>Email:</b> abc@carfriendly.com</p>
+          <p style={{ margin: '0 0 6px' }}><b>Email:</b> carfriendlycare@gmail.com</p>
           <p style={{ margin: 0 }}>We aim to reply within 1 working day.</p>
         </div>
 
@@ -98,7 +98,7 @@ export default function TermsPage() {
             <Link href="/about" style={{ color: 'white' }}>Why CarFriendly</Link>
             <Link href="/privacy" style={{ color: 'white' }}>Privacy</Link>
           </p>
-          <p style={{ margin: '16px 0 0', fontSize: 13, color: '#bbf7d0' }}>Contact: abc@carfriendly.com • © 2026 CarFriendly</p>
+          <p style={{ margin: '16px 0 0', fontSize: 13, color: '#bbf7d0' }}>Contact: carfriendlycare@gmail.com • © 2026 CarFriendly</p>
         </footer>
       </div>
     </main>
