@@ -36,7 +36,34 @@ export default function SellerPage() {
     setLoading(false)
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    async function run() {
+      const q = new URLSearchParams(window.location.search)
+      if (q.get('card_cancelled') === '1') setMsg('Card not added. No money taken.')
+      const sessionId = q.get('session_id')
+      if (q.get('card') === '1' && sessionId) {
+        const res = await fetch('/api/confirm-card', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId })
+        })
+        const data = await res.json()
+        if (data.listingId && data.subscriptionId) {
+          const { error } = await supabase.from('listings').update({
+            stripe_customer_id: data.customerId,
+            stripe_subscription_id: data.subscriptionId,
+            card_added_at: new Date().toISOString(),
+            billing_status: 'card_added'
+          }).eq('id', data.listingId)
+          if (error) setMsg('Card added in Stripe, but saving failed: ' + error.message)
+          else setMsg('Card added ✅ £0 today. £1/day starts 15 January 2027, max £60 for a year.')
+        } else setMsg('Stripe error: ' + (data.error || 'could not confirm card'))
+        window.history.replaceState({}, '', '/seller')
+      }
+      load()
+    }
+    run()
+  }, [])
 
   async function setStatus(id: string, newStatus: string) {
     if (newStatus === 'sold' && !confirm('Mark this car as SOLD? This stops the 1/day clock.')) return
@@ -49,6 +76,17 @@ export default function SellerPage() {
     if (!confirm('Delete this listing? This cannot be undone.')) return
     await supabase.from('listings').delete().eq('id', id)
     load()
+  }
+
+  async function addCard(car: any) {
+    const res = await fetch('/api/add-card', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ listingId: car.id, carTitle: car.title })
+    })
+    const data = await res.json()
+    if (data.url) window.location.href = data.url
+    else alert('Stripe error: ' + (data.error || 'unknown'))
   }
 
   async function holdAction(b: any, action: string) {
@@ -75,7 +113,7 @@ export default function SellerPage() {
     <main style={{ fontFamily: 'sans-serif', padding: 24, maxWidth: 1100, margin: '0 auto', background: '#f0fdf4', minHeight: '100vh' }}>
       <p><Link href="/">Back to cars</Link> | <Link href="/garage">My Garage</Link></p>
       <h1 style={{ color: '#15803d' }}>Seller Dashboard</h1>
-      <p>Your cars, your bookings, your advert clock. List free, £1/day accrues, billed at the end, max £60 for a year. 🎄 Christmas Offer: Pay no £1/day until 15 January 2027.</p>
+      <p>Your cars, your bookings, your advert clock. List free, £1/day from 15 January 2027, max £60 for a year. 🎄 Christmas Offer: Pay no £1/day until 15 January 2027.</p>
       {msg && <div style={{ border: '1px solid #86efac', background: '#dcfce7', padding: 14, borderRadius: 12, marginBottom: 12 }}><b>{msg}</b></div>}
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
@@ -95,7 +133,7 @@ export default function SellerPage() {
             <h3 style={{ margin: '0 0 6px' }}>{car.title} - £{car.price}</h3>
             <p style={{ margin: '0 0 8px', color: '#555' }}>{car.year} - {car.mileage} miles - {car.postcode} - Offer from £{car.offer_min}</p>
             <p style={{ margin: '0 0 8px', background: '#dcfce7', border: '1px solid #86efac', padding: '8px 12px', borderRadius: 8 }}>
-              Advert live: <b>{daysLive} day(s)</b> - Accrued: <b>£{owed}.00{christmasFree ? ' — 🎄 Christmas Offer, £0 until 15 Jan 2027' : ''}</b> - Max £60 for a year - Billed at end - Pause stops clock
+              Advert live: <b>{daysLive} day(s)</b> - Accrued: <b>£{owed}.00{christmasFree ? ' — 🎄 Christmas Offer, £0 until 15 Jan 2027' : ''}</b> - Max £60 for a year - Pause stops clock
             </p>
             <p style={{ margin: '0 0 8px' }}>Bookings on this car: <b>{carBookings.length}</b> — Viewing on this car: <b>{car.viewing_fee_required === false ? 'FREE — you made viewing free' : '£30 refundable if buyer doesn’t like the car'}</b></p>
             <p style={{ margin: 0, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -104,6 +142,9 @@ export default function SellerPage() {
               </span>
               <Link href={`/car/${car.id}`} style={{ background: '#111', color: 'white', padding: '8px 14px', borderRadius: 8, textDecoration: 'none' }}>View Listing</Link>
               <Link href={`/add-slots?car=${car.id}`} style={{ background: '#15803d', color: 'white', padding: '8px 14px', borderRadius: 8, textDecoration: 'none' }}>+ Add Slots</Link>
+              {car.billing_status === 'card_added'
+                ? <span style={{ background: '#dcfce7', padding: '8px 14px', borderRadius: 8, fontWeight: 'bold', color: '#166534' }}>Card added ✅ £1/day from 15 Jan 2027</span>
+                : <button onClick={() => addCard(car)} style={{ background: '#16a34a', color: 'white', border: 'none', padding: '8px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold' }}>Add card - £0 until 15 Jan 2027</button>}
               {car.status !== 'paused' && car.status !== 'sold' && <button onClick={() => setStatus(car.id, 'paused')} style={{ background: 'white', border: '1px solid #ccc', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Pause Advert</button>}
               {car.status === 'paused' && <button onClick={() => setStatus(car.id, 'live')} style={{ background: '#15803d', color: 'white', border: 'none', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Resume</button>}
               {car.status !== 'sold' && <button onClick={() => setStatus(car.id, 'sold')} style={{ background: '#111', color: 'white', border: 'none', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Mark Sold</button>}
