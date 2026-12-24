@@ -65,16 +65,47 @@ export default function SellerPage() {
     run()
   }, [])
 
-  async function setStatus(id: string, newStatus: string) {
-    if (newStatus === 'sold' && !confirm('Mark this car as SOLD? This stops the 1/day clock.')) return
-    if (newStatus === 'paused' && !confirm('Pause this advert? The 1/day clock stops while paused.')) return
-    await supabase.from('listings').update({ status: newStatus }).eq('id', id)
+  async function stopBilling(car: any) {
+    if (!car.stripe_subscription_id) return true
+    const res = await fetch('/api/stop-billing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subscriptionId: car.stripe_subscription_id })
+    })
+    const data = await res.json()
+    if (!data.ok) { alert('Stripe error stopping billing: ' + (data.error || 'unknown') + '. Nothing changed, try again.'); return false }
+    return true
+  }
+
+  async function setStatus(car: any, newStatus: string) {
+    if (newStatus === 'sold' && !confirm('Mark this car as SOLD? This stops the £1/day billing.')) return
+    if (newStatus === 'paused' && !confirm('Pause this advert? This cancels £1/day billing. Add card again when you resume.')) return
+    if (newStatus === 'paused' || newStatus === 'sold') {
+      const stopped = await stopBilling(car)
+      if (!stopped) return
+      const { error } = await supabase.from('listings').update({
+        status: newStatus,
+        stripe_customer_id: null,
+        stripe_subscription_id: null,
+        card_added_at: null,
+        billing_status: null
+      }).eq('id', car.id)
+      if (error) { alert('Billing stopped in Stripe, but saving failed: ' + error.message); return }
+      setMsg(newStatus === 'sold' ? 'Marked SOLD ✅ £1/day billing stopped.' : 'Paused ✅ £1/day billing stopped. Add card again when you resume.')
+    } else {
+      await supabase.from('listings').update({ status: newStatus }).eq('id', car.id)
+      setMsg('Resumed ✅ Add card to restart £1/day from 15 January 2027.')
+    }
     load()
   }
 
-  async function deleteCar(id: string) {
-    if (!confirm('Delete this listing? This cannot be undone.')) return
-    await supabase.from('listings').delete().eq('id', id)
+  async function deleteCar(car: any) {
+    if (!confirm('Delete this listing? This stops £1/day billing and cannot be undone.')) return
+    const stopped = await stopBilling(car)
+    if (!stopped) return
+    const { error } = await supabase.from('listings').delete().eq('id', car.id)
+    if (error) { alert('Billing stopped in Stripe, but delete failed: ' + error.message); return }
+    setMsg('Listing deleted ✅ £1/day billing stopped.')
     load()
   }
 
@@ -144,11 +175,11 @@ export default function SellerPage() {
               <Link href={`/add-slots?car=${car.id}`} style={{ background: '#15803d', color: 'white', padding: '8px 14px', borderRadius: 8, textDecoration: 'none' }}>+ Add Slots</Link>
               {car.billing_status === 'card_added'
                 ? <span style={{ background: '#dcfce7', padding: '8px 14px', borderRadius: 8, fontWeight: 'bold', color: '#166534' }}>Card added ✅ £1/day from 15 Jan 2027</span>
-                : <button onClick={() => addCard(car)} style={{ background: '#16a34a', color: 'white', border: 'none', padding: '8px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold' }}>Add card - £0 until 15 Jan 2027</button>}
-              {car.status !== 'paused' && car.status !== 'sold' && <button onClick={() => setStatus(car.id, 'paused')} style={{ background: 'white', border: '1px solid #ccc', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Pause Advert</button>}
-              {car.status === 'paused' && <button onClick={() => setStatus(car.id, 'live')} style={{ background: '#15803d', color: 'white', border: 'none', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Resume</button>}
-              {car.status !== 'sold' && <button onClick={() => setStatus(car.id, 'sold')} style={{ background: '#111', color: 'white', border: 'none', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Mark Sold</button>}
-              <button onClick={() => deleteCar(car.id)} style={{ background: 'white', border: '1px solid #ccc', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Delete</button>
+                : car.status !== 'sold' && <button onClick={() => addCard(car)} style={{ background: '#16a34a', color: 'white', border: 'none', padding: '8px 14px', borderRadius: 8, cursor: 'pointer', fontWeight: 'bold' }}>Add card - £0 until 15 Jan 2027</button>}
+              {car.status !== 'paused' && car.status !== 'sold' && <button onClick={() => setStatus(car, 'paused')} style={{ background: 'white', border: '1px solid #ccc', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Pause Advert</button>}
+              {car.status === 'paused' && <button onClick={() => setStatus(car, 'live')} style={{ background: '#15803d', color: 'white', border: 'none', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Resume</button>}
+              {car.status !== 'sold' && <button onClick={() => setStatus(car, 'sold')} style={{ background: '#111', color: 'white', border: 'none', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Mark Sold</button>}
+              <button onClick={() => deleteCar(car)} style={{ background: 'white', border: '1px solid #ccc', padding: '8px 14px', borderRadius: 8, cursor: 'pointer' }}>Delete</button>
             </p>
           </div>
         )
