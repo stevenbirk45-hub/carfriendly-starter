@@ -10,10 +10,16 @@ export async function POST(req: Request) {
     if (!session.subscription || !session.customer) {
       return NextResponse.json({ error: 'No subscription found' }, { status: 400 })
     }
+    const subscriptionId = String(session.subscription)
+    const cancelAt = Number(session.metadata?.cancel_at || 0)
+    if (cancelAt > Math.floor(Date.now() / 1000)) {
+      // Max £60: Stripe auto-cancels after the 60th daily £1 charge.
+      await stripe.subscriptions.update(subscriptionId, { cancel_at: cancelAt })
+    }
     return NextResponse.json({
       listingId: session.metadata?.listing_id || '',
       customerId: String(session.customer),
-      subscriptionId: String(session.subscription)
+      subscriptionId
     })
   } catch (e: any) {
     console.log('CONFIRM CARD ERROR:', e.message)
