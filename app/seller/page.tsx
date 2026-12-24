@@ -7,6 +7,7 @@ export default function SellerPage() {
   const [myCars, setMyCars] = useState<any[]>([])
   const [bookings, setBookings] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [msg, setMsg] = useState('')
 
   async function load() {
     const { data: { session } } = await supabase.auth.getSession()
@@ -50,9 +51,24 @@ export default function SellerPage() {
     load()
   }
 
+  async function holdAction(b: any, action: string) {
+    if (action === 'release' && !confirm('Release £30 hold? Buyer turned up and did not like the car, they pay £0.')) return
+    if (action === 'take' && !confirm('Take £30? Only if buyer bought the car or did not turn up.')) return
+    const res = await fetch('/api/hold-action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paymentIntentId: b.stripe_payment_intent_id, action })
+    })
+    const data = await res.json()
+    if (!data.holdStatus) { alert('Stripe error: ' + (data.error || 'unknown')); return }
+    const { error } = await supabase.from('bookings').update({ hold_status: data.holdStatus }).eq('id', b.id)
+    if (error) { alert('Stripe done, but saving failed: ' + error.message); return }
+    setMsg(action === 'release' ? '£30 hold released. Buyer pays £0.' : '£30 taken.')
+    load()
+  }
+
   if (loading) return <main style={{ padding: 24, fontFamily: 'sans-serif', background: '#f0fdf4', minHeight: '100vh' }}>Loading your seller dashboard...</main>
 
-  // Christmas Offer: no £1/day until 15 Jan 2027
   const christmasFree = new Date() < new Date('2027-01-15T00:00:00')
 
   return (
@@ -60,6 +76,7 @@ export default function SellerPage() {
       <p><Link href="/">Back to cars</Link> | <Link href="/garage">My Garage</Link></p>
       <h1 style={{ color: '#15803d' }}>Seller Dashboard</h1>
       <p>Your cars, your bookings, your advert clock. List free, £1/day accrues, billed at the end, max £60 for a year. 🎄 Christmas Offer: Pay no £1/day until 15 January 2027.</p>
+      {msg && <div style={{ border: '1px solid #86efac', background: '#dcfce7', padding: 14, borderRadius: 12, marginBottom: 12 }}><b>{msg}</b></div>}
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
         <Link href="/add-car" style={{ background: '#15803d', color: 'white', padding: '12px 18px', borderRadius: 8, textDecoration: 'none', fontWeight: 'bold' }}>+ List Another Car Free</Link>
@@ -102,10 +119,21 @@ export default function SellerPage() {
       {bookings.map((b: any) => {
         const feeNum = Number(b.fee ?? 0)
         const isFree = feeNum === 0 || String(b.slot?.type || '').toLowerCase() === 'call'
+        const holdStatus = b.hold_status || 'none'
         return (
           <div key={b.id} style={{ border: '1px solid #bbf7d0', background: 'white', padding: 14, borderRadius: 12, marginBottom: 10 }}>
             <b>{b.car?.title || 'Car'}</b> - {b.slot?.type || 'Slot'} - {b.slot?.slot_date || ''} {b.slot?.slot_time || ''} - Fee: <b>{isFree ? 'FREE' : '£' + feeNum + ' refundable'}</b>
-            <p style={{ margin: '6px 0 0', color: '#555' }}>Buyer: {b.buyer_name || b.name || b.buyer_email || '-'} - Offer: £{b.offer_amount || b.offer || '-'} - Status: {b.status || 'Booked'}</p>
+            <p style={{ margin: '6px 0 0', color: '#555' }}>Buyer: {b.buyer_name || b.name || b.buyer_email || b.buyer_id || '-'} - Offer: £{b.offer_amount || b.offer || '-'} - Status: {b.status || 'Booked'}</p>
+            {!isFree && holdStatus === 'held' && (
+              <div style={{ marginTop: 10 }}>
+                <p style={{ margin: '0 0 8px', color: '#15803d' }}><b>£30 hold placed ✅ Not taken yet.</b></p>
+                <button onClick={() => holdAction(b, 'release')} style={{ background: '#16a34a', color: 'white', padding: '10px 16px', border: 0, borderRadius: 8, cursor: 'pointer', marginRight: 8 }}>Release hold - buyer pays £0</button>
+                <button onClick={() => holdAction(b, 'take')} style={{ background: '#111', color: 'white', padding: '10px 16px', border: 0, borderRadius: 8, cursor: 'pointer' }}>Take £30 - bought / no-show</button>
+              </div>
+            )}
+            {!isFree && holdStatus === 'released' && <p style={{ margin: '8px 0 0', color: '#15803d' }}><b>£30 hold released ✅ Buyer paid £0.</b></p>}
+            {!isFree && holdStatus === 'taken' && <p style={{ margin: '8px 0 0' }}><b>£30 taken.</b></p>}
+            {!isFree && holdStatus !== 'held' && holdStatus !== 'released' && holdStatus !== 'taken' && <p style={{ margin: '8px 0 0', color: '#b45309' }}><b>Waiting for buyer to place £30 hold.</b></p>}
           </div>
         )
       })}
